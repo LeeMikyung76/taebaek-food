@@ -1,0 +1,93 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>태백 맛집 지도</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: 단일 컬럼 목록 — 분류 필터 + 가게 카드, 각 카드에 지도 앱 바로가기 */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --fg:#1f2523; --muted:#5f6a66; --line:#dde1dc;
+  --accent:#2f5d4e; --accent-soft:#e3ece7; --warn:#a4462a; --warn-soft:#f6e6df;
+  --display:"Gowun Batang",ui-serif,serif;
+  --body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151917; --surface:#1d2321; --fg:#e7ebe8; --muted:#9aa5a0; --line:#2e3633;
+  --accent:#7fb7a2; --accent-soft:#22332d; --warn:#e39478; --warn-soft:#3a2620; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151917; --surface:#1d2321; --fg:#e7ebe8; --muted:#9aa5a0; --line:#2e3633;
+  --accent:#7fb7a2; --accent-soft:#22332d; --warn:#e39478; --warn-soft:#3a2620; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
+header h1{font-family:var(--display);font-size:2rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:.4rem 0 0;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px}
+.filters button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  padding:6px 14px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.filters button:focus-visible,.links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.name{font-weight:600;font-size:1.05rem}
+.kind{font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:4px}
+.area{font-size:13px;color:var(--muted);margin-left:auto}
+.menu{margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.off{color:var(--warn);background:var(--warn-soft);padding:1px 7px;border-radius:4px}
+.links{display:flex;gap:8px;margin-top:4px}
+.links a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:6px}
+.links a:hover{border-color:var(--accent)}
+footer{margin-top:24px;font-size:12px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>태백 맛집 지도</h1>
+    <p>식당 11곳, 카페 3곳. 가게마다 네이버·구글 지도로 바로 열 수 있어요.</p>
+  </header>
+  <div class="filters" role="group" aria-label="분류">
+    <button id="f-all" data-f="all" aria-pressed="true">전체</button>
+    <button id="f-meal" data-f="meal" aria-pressed="false">식사</button>
+    <button id="f-cafe" data-f="cafe" aria-pressed="false">카페</button>
+  </div>
+  <ul class="list" id="list"></ul>
+  <footer>영업시간은 구글 지도 기준(2026년 10월)이에요. 방문 전에 한 번 확인해 주세요.</footer>
+</div>
+
+<script>
+const P=[
+ {n:"이모네식당",k:"한식",t:"meal",a:"태백역 앞",m:"집밥 같은 백반과 반찬",h:"24시간",tel:"033-553-5812",g:"1941832082308481171"},
+ {n:"청솔칼국수",k:"칼국수",t:"meal",a:"황지동 253-108",m:"칼국수",q:"태백시 황지동 253-108"},
+ {n:"미가구이",k:"고깃집",t:"meal",a:"시내",m:"두툼한 생삼겹살, 묵은지볶음",h:"매일 10:00–23:00",tel:"033-552-5042",g:"7726863315866323174"},
+ {n:"이태리집",k:"이탈리안",t:"meal",a:"번영로",m:"파스타, 떡볶이",h:"평일 11:00–21:00 · 토 11:00–15:00",off:"일요일 휴무",tel:"033-553-9900",g:"14726788216951800091"},
+ {n:"그집쭈꾸미",k:"쭈꾸미",t:"meal",a:"시내",m:"쭈꾸미볶음, 마무리는 볶음밥",h:"매일 11:00–21:00",tel:"033-533-8901",g:"2156927255912613858"},
+ {n:"도야지",k:"돼지구이",t:"meal",a:"시내",m:"연탄 돼지구이",h:"매일 10:00–21:30",tel:"033-554-1189",g:"6928074590855349894"},
+ {n:"웍",k:"중식",t:"meal",a:"시내",m:"동파육, 짬뽕",tel:"033-554-3317",g:"4201925550826693960"},
+ {n:"미찌",k:"일식",t:"meal",a:"시내 남쪽",m:"일식",h:"11:00–19:30",off:"월요일 휴무",g:"16739174107829640907"},
+ {n:"초막고갈두",k:"생선·두부조림",t:"meal",a:"백두대간로 · 북쪽 외곽",m:"고등어·갈치·두부조림. 점심 장사만 하고 대기가 있을 수 있어요",h:"10:00–15:00",off:"일요일 휴무",tel:"033-553-7388",g:"15311497736786341779"},
+ {n:"강산막국수",k:"막국수",t:"meal",a:"남쪽 외곽",m:"막국수, 감자전",h:"매일 11:30–21:00",tel:"033-552-6680",g:"6675456171451850695"},
+ {n:"꼬마전병",k:"전병",t:"meal",a:"황지동 404-2",m:"전병",tel:"033-552-6272",q:"태백 꼬마전병",g:"2348784518371042910"},
+ {n:"카페 나무",k:"카페",t:"cafe",a:"시내",m:"커피, 버거, 디저트",off:"월요일 휴무",tel:"033-554-3373",g:"1873284966812217919"},
+ {n:"베이크우드",k:"카페·베이커리",t:"cafe",a:"황지로 · 태백역 근처",m:"휘낭시에 맛집. 베이글·빵과 커피",h:"평일 09:30–20:00 · 주말 11:30–20:00",tel:"033-554-0515",q:"태백 베이크우드",g:"5698639423397138755"},
+ {n:"숲향긋 카페",k:"카페",t:"cafe",a:"시내 남쪽",m:"커피",g:"13734336807386761295"}
+];
+const list=document.getElementById("list");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(f){
+  list.innerHTML=P.filter(p=>f==="all"||p.t===f).map(p=>{
+    const q=encodeURIComponent(p.q||("태백 "+p.n));
+    const gUrl=p.g?`https://maps.google.com/?cid=${p.g}`:`https://www.google.com/maps/search/?api=1&query=${q}`;
+    const nUrl=`https://map.naver.com/p/search/${q}`;
+    const meta=[p.h?`<span>${esc(p.h)}</span>`:"",p.off?`<span class="off">${esc(p.off)}</span>`:"",p.tel?`<span>${p.tel}</span>`:""].join("");
+    return `<li class="card"><div class="top"><span class="name">${esc(p.n)}</span><span class="kind">${esc(p.k)}</span><span class="area">${esc(p.a)}</span></div>
+      <p class="menu">${esc(p.m)}</p>${meta?`<div class="meta">${meta}</div>`:""}
+      <div class="links"><a href="${nUrl}" target="_blank" rel="noopener">네이버 지도</a><a href="${gUrl}" target="_blank" rel="noopener">구글 지도</a></div></li>`;
+  }).join("");
+}
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  render(b.dataset.f);
+}));
+render("all");
+</script>
+
+</body></html>
