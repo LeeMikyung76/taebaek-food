@@ -36,6 +36,13 @@ header p{margin:.4rem 0 0;color:var(--muted)}
 .links{display:flex;gap:8px;margin-top:4px}
 .links a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:6px}
 .links a:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 10px;font-size:13px;color:var(--muted)}
+.mapbar a{color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.mapframe{width:100%;height:75vh;min-height:480px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:block}
 footer{margin-top:24px;font-size:12px;color:var(--muted)}
 </style>
 
@@ -44,12 +51,22 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
     <h1>태백 맛집 지도</h1>
     <p>식당 11곳, 카페 3곳. 가게마다 네이버·구글 지도로 바로 열 수 있어요.</p>
   </header>
+  <div class="tabs" role="tablist" aria-label="보기 방식">
+    <button role="tab" id="t-list" aria-selected="true" aria-controls="v-list">목록으로 보기</button>
+    <button role="tab" id="t-map" aria-selected="false" aria-controls="v-map">지도로 보기</button>
+  </div>
+  <section id="v-list" role="tabpanel" aria-labelledby="t-list">
   <div class="filters" role="group" aria-label="분류">
     <button id="f-all" data-f="all" aria-pressed="true">전체</button>
     <button id="f-meal" data-f="meal" aria-pressed="false">식사</button>
     <button id="f-cafe" data-f="cafe" aria-pressed="false">카페</button>
   </div>
   <ul class="list" id="list"></ul>
+  </section>
+  <section id="v-map" role="tabpanel" aria-labelledby="t-map" hidden>
+    <div class="mapbar"><span>가게 위치를 구글 지도에서 한눈에 볼 수 있어요.</span><a href="https://taebaek-eats.vercel.app/" target="_blank" rel="noopener">새 창에서 크게 보기</a></div>
+    <iframe class="mapframe" id="mapframe" title="태백 맛집 지도 (지도 보기)" loading="lazy"></iframe>
+  </section>
   <footer>영업시간은 구글 지도 기준(2026년 10월)이에요. 방문 전에 한 번 확인해 주세요.</footer>
 </div>
 
@@ -87,6 +104,19 @@ document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("clic
   document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   render(b.dataset.f);
 }));
+const MAP_URL="https://taebaek-eats.vercel.app/";
+function show(v){
+  const m=v==="map";
+  document.getElementById("t-list").setAttribute("aria-selected",!m);
+  document.getElementById("t-map").setAttribute("aria-selected",m);
+  document.getElementById("v-list").hidden=m;
+  document.getElementById("v-map").hidden=!m;
+  const f=document.getElementById("mapframe");
+  if(m&&!f.src)f.src=MAP_URL;
+}
+document.getElementById("t-list").addEventListener("click",()=>{history.replaceState(null,"","#list");show("list")});
+document.getElementById("t-map").addEventListener("click",()=>{history.replaceState(null,"","#map");show("map")});
+show(location.hash==="#map"?"map":"list");
 render("all");
 </script>
 
