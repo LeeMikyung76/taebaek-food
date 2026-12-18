@@ -54,52 +54,73 @@ header p{margin:.4rem 0 0;color:var(--muted)}
 .tabs button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mapbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 10px;font-size:13px;color:var(--muted)}
-.mapbar a{color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:6px;white-space:nowrap}
-.mapframe{width:100%;height:75vh;min-height:480px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:block}
+.mapbox{position:relative;isolation:isolate}
+#map{height:clamp(420px,72dvh,760px);border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;font:inherit}
+.maphint{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:10px 2px 0;font-size:13px;color:var(--muted)}
+.maphint span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%}.dot.meal,.pin.meal{background:#1f6b45}.dot.cafe,.pin.cafe{background:#8a5a33}
+.pinbox{display:grid;place-items:center}
+.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--body);border:2px solid #fff;box-shadow:0 1px 5px rgb(0 0 0/.4);box-sizing:border-box;transition:transform .15s}
+.pinbox:hover .pin{transform:scale(1.12)}.pinbox:focus-visible{outline:none}.pinbox:focus-visible .pin{outline:3px solid #e0502b;outline-offset:2px}
+.pinbox.on .pin{background:#e0502b;transform:scale(1.25)}
+.edge{position:absolute;inset:0;z-index:1000;pointer-events:none}
+.edge button{position:absolute;left:50%;translate:-50% 0;pointer-events:auto;font:600 13px/1 var(--body);min-height:36px;padding:0 14px;border-radius:999px;border:2px solid #fff;background:#1f6b45;color:#fff;box-shadow:0 1px 6px rgb(0 0 0/.35);cursor:pointer;white-space:nowrap}
+.edge .n{top:12px}.edge .s{bottom:28px}
+.edge button:focus-visible{outline:3px solid #e0502b;outline-offset:2px}
+.leaflet-popup-content-wrapper{border-radius:16px!important;background:var(--surface)!important;color:var(--fg)!important}
+.leaflet-popup-tip{background:var(--surface)!important}
+.leaflet-popup-content{margin:14px!important;font:14px/1.5 var(--body)}
+.leaflet-popup-close-button{width:36px!important;height:36px!important;font-size:22px!important;line-height:34px!important;color:var(--muted)!important}
+.pop{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 12px;align-items:center}
+.pop .art{width:84px;border-radius:14px}
+.pop .head{padding-right:18px}.pop .name{display:block;line-height:1.35;margin-bottom:3px}
+.pop .menu{margin:0!important;grid-column:1/-1}.pop .meta,.pop .links{grid-column:1/-1;margin:0}
+.pop .where{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.pop .meta a{color:var(--accent)}.pop .links a{color:var(--accent);padding:7px 12px}
 footer{margin-top:24px;font-size:12px;color:var(--muted)}
 </style>
 
 <div class="wrap">
   <header>
     <h1>태백 맛집 지도</h1>
-    <p>식당 11곳, 카페 3곳. 가게마다 네이버·구글 지도로 바로 열 수 있어요.</p>
+    <p>식당 12곳, 카페 3곳. 가게마다 네이버·구글 지도로 바로 열 수 있어요.</p>
   </header>
   <div class="tabs" role="tablist" aria-label="보기 방식">
     <button role="tab" id="t-list" aria-selected="true" aria-controls="v-list">목록으로 보기</button>
     <button role="tab" id="t-map" aria-selected="false" aria-controls="v-map">지도로 보기</button>
   </div>
-  <section id="v-list" role="tabpanel" aria-labelledby="t-list">
   <div class="filters" role="group" aria-label="분류">
     <button id="f-all" data-f="all" aria-pressed="true">전체</button>
     <button id="f-meal" data-f="meal" aria-pressed="false">식사</button>
     <button id="f-cafe" data-f="cafe" aria-pressed="false">카페</button>
   </div>
+  <section id="v-list" role="tabpanel" aria-labelledby="t-list">
   <ul class="list" id="list"></ul>
   </section>
   <section id="v-map" role="tabpanel" aria-labelledby="t-map" hidden>
-    <div class="mapbar"><span>가게 위치를 구글 지도에서 한눈에 볼 수 있어요.</span><a href="https://taebaek-eats.vercel.app/" target="_blank" rel="noopener">새 창에서 크게 보기</a></div>
-    <iframe class="mapframe" id="mapframe" title="태백 맛집 지도 (지도 보기)" loading="lazy"></iframe>
+    <div class="mapbox"><div id="map" role="region" aria-label="태백 맛집 지도"></div><div class="edge" id="edge"></div></div>
+    <p class="maphint">번호를 누르면 가게 소개가 열려요. <span><i class="dot meal"></i>식사</span> <span><i class="dot cafe"></i>카페</span></p>
   </section>
   <footer>영업시간은 구글 지도 기준(2026년 10월)이에요. 방문 전에 한 번 확인해 주세요.</footer>
 </div>
 
 <script>
 const P=[
- {n:"이모네식당",i:"baekban",il:"백반",k:"한식",t:"meal",a:"태백역 앞",m:"집밥 같은 백반과 반찬",h:"24시간",tel:"033-553-5812",g:"1941832082308481171"},
- {n:"청솔칼국수",i:"kalguksu",il:"칼국수",k:"칼국수",t:"meal",a:"황지동 253-108",m:"칼국수",q:"태백시 황지동 253-108"},
- {n:"미가구이",i:"samgyup",il:"생삼겹살",k:"고깃집",t:"meal",a:"시내",m:"두툼한 생삼겹살, 묵은지볶음",h:"매일 10:00–23:00",tel:"033-552-5042",g:"7726863315866323174"},
- {n:"이태리집",i:"pasta",il:"파스타",k:"이탈리안",t:"meal",a:"번영로",m:"파스타, 떡볶이",h:"평일 11:00–21:00 · 토 11:00–15:00",off:"일요일 휴무",tel:"033-553-9900",g:"14726788216951800091"},
- {n:"그집쭈꾸미",i:"jjukkumi",il:"쭈꾸미볶음",k:"쭈꾸미",t:"meal",a:"시내",m:"쭈꾸미볶음, 마무리는 볶음밥",h:"매일 11:00–21:00",tel:"033-533-8901",g:"2156927255912613858"},
- {n:"도야지",i:"yeontan",il:"연탄 돼지구이",k:"돼지구이",t:"meal",a:"시내",m:"연탄 돼지구이",h:"매일 10:00–21:30",tel:"033-554-1189",g:"6928074590855349894"},
- {n:"웍",i:"dongpo",il:"동파육",k:"중식",t:"meal",a:"시내",m:"동파육, 짬뽕",tel:"033-554-3317",g:"4201925550826693960"},
- {n:"미찌",i:"sushi",il:"일식",k:"일식",t:"meal",a:"시내 남쪽",m:"일식",h:"11:00–19:30",off:"월요일 휴무",g:"16739174107829640907"},
- {n:"초막고갈두",i:"jorim",il:"생선·두부조림",k:"생선·두부조림",t:"meal",a:"백두대간로 · 북쪽 외곽",m:"고등어·갈치·두부조림. 점심 장사만 하고 대기가 있을 수 있어요",h:"10:00–15:00",off:"일요일 휴무",tel:"033-553-7388",g:"15311497736786341779"},
- {n:"강산막국수",i:"makguksu",il:"막국수",k:"막국수",t:"meal",a:"남쪽 외곽",m:"막국수, 감자전",h:"매일 11:30–21:00",tel:"033-552-6680",g:"6675456171451850695"},
- {n:"꼬마전병",i:"jeonbyeong",il:"전병",k:"전병",t:"meal",a:"황지동 404-2",m:"전병",tel:"033-552-6272",q:"태백 꼬마전병",g:"2348784518371042910"},
- {n:"카페 나무",i:"burger",il:"버거와 커피",k:"카페",t:"cafe",a:"시내",m:"커피, 버거, 디저트",off:"월요일 휴무",tel:"033-554-3373",g:"1873284966812217919"},
- {n:"베이크우드",i:"bakery",il:"휘낭시에와 베이글",k:"카페·베이커리",t:"cafe",a:"황지로 · 태백역 근처",m:"휘낭시에 맛집. 베이글·빵과 커피",h:"평일 09:30–20:00 · 주말 11:30–20:00",tel:"033-554-0515",q:"태백 베이크우드",g:"5698639423397138755"},
- {n:"숲향긋 카페",i:"latte",il:"커피",k:"카페",t:"cafe",a:"시내 남쪽",m:"커피",g:"13734336807386761295"}
+ {n:"이모네식당",ll:[37.1763145,128.9868425],i:"baekban",il:"백반",k:"한식",t:"meal",a:"태백역 앞",m:"집밥 같은 백반과 반찬",h:"24시간",tel:"033-553-5812",g:"1941832082308481171"},
+ {n:"청솔칼국수",ll:[37.1752349,128.9884474],i:"kalguksu",il:"칼국수",k:"칼국수",t:"meal",a:"황지동 253-108",m:"칼국수",q:"태백시 황지동 253-108"},
+ {n:"미가구이",ll:[37.1687155,128.9913771],i:"samgyup",il:"생삼겹살",k:"고깃집",t:"meal",a:"시내",m:"두툼한 생삼겹살, 묵은지볶음",h:"매일 10:00–23:00",tel:"033-552-5042",g:"7726863315866323174"},
+ {n:"이태리집",ll:[37.1663295,128.9863796],i:"pasta",il:"파스타",k:"이탈리안",t:"meal",a:"번영로",m:"파스타, 떡볶이",h:"평일 11:00–21:00 · 토 11:00–15:00",off:"일요일 휴무",tel:"033-553-9900",g:"14726788216951800091"},
+ {n:"그집쭈꾸미",ll:[37.1613152,128.9907907],i:"jjukkumi",il:"쭈꾸미볶음",k:"쭈꾸미",t:"meal",a:"시내",m:"쭈꾸미볶음, 마무리는 볶음밥",h:"매일 11:00–21:00",tel:"033-533-8901",g:"2156927255912613858"},
+ {n:"도야지",ll:[37.1586793,128.9879001],i:"yeontan",il:"연탄 돼지구이",k:"돼지구이",t:"meal",a:"시내",m:"연탄 돼지구이",h:"매일 10:00–21:30",tel:"033-554-1189",g:"6928074590855349894"},
+ {n:"웍",ll:[37.1620761,128.9824105],i:"dongpo",il:"동파육",k:"중식",t:"meal",a:"시내",m:"동파육, 짬뽕",tel:"033-554-3317",g:"4201925550826693960"},
+ {n:"미찌",ll:[37.1550734,128.9860502],i:"sushi",il:"일식",k:"일식",t:"meal",a:"시내 남쪽",m:"일식",h:"11:00–19:30",off:"월요일 휴무",g:"16739174107829640907"},
+ {n:"초막고갈두",ll:[37.2051716,128.9832449],i:"jorim",il:"생선·두부조림",k:"생선·두부조림",t:"meal",a:"백두대간로 · 북쪽 외곽",m:"고등어·갈치·두부조림. 점심 장사만 하고 대기가 있을 수 있어요",h:"10:00–15:00",off:"일요일 휴무",tel:"033-553-7388",g:"15311497736786341779"},
+ {n:"강산막국수",ll:[37.1363502,128.9757542],i:"makguksu",il:"막국수",k:"막국수",t:"meal",a:"남쪽 외곽",m:"막국수, 감자전",h:"매일 11:30–21:00",tel:"033-552-6680",g:"6675456171451850695"},
+ {n:"꼬마전병",ll:[37.1590365,128.9812442],i:"jeonbyeong",il:"전병",k:"전병",t:"meal",a:"황지동 404-2",m:"전병",tel:"033-552-6272",q:"태백 꼬마전병",g:"2348784518371042910"},
+ {n:"카페 나무",ll:[37.162678,128.982465],i:"burger",il:"버거와 커피",k:"카페",t:"cafe",a:"시내",m:"커피, 버거, 디저트",off:"월요일 휴무",tel:"033-554-3373",g:"1873284966812217919"},
+ {n:"베이크우드",ll:[37.1759575,128.988552],i:"bakery",il:"휘낭시에와 베이글",k:"카페·베이커리",t:"cafe",a:"황지로 · 태백역 근처",m:"휘낭시에 맛집. 베이글·빵과 커피",h:"평일 09:30–20:00 · 주말 11:30–20:00",tel:"033-554-0515",q:"태백 베이크우드",g:"5698639423397138755"},
+ {n:"숲향긋 카페",ll:[37.154059,128.98264],i:"latte",il:"커피",k:"카페",t:"cafe",a:"시내 남쪽",m:"커피",g:"13734336807386761295"},
+ {n:"항아리수제비",ll:[37.1610975,128.9865193],i:"sujebi",il:"항아리수제비",k:"수제비",t:"meal",a:"번영로 192-3",m:"항아리수제비, 칼국수, 장칼국수",tel:"033-553-6039"}
 ];
 /* 가게별 음식 그림 (직접 그린 SVG) — key: 배경색, 그림, 설명 */
 const steam=(...xs)=>`<g class="steam">${xs.map((x,i)=>`<path style="--i:${i}" d="M${x} 34c-5-5 5-9 0-15s4-8 1-12"/>`).join("")}</g>`;
@@ -149,6 +170,7 @@ burger:["#ffe0a3",`<path d="M76 46h32l-4 54H80z" fill="#fffdf6"/><path d="M77.5 
 bakery:["#f7dfc6",`${plate("#fffaf0","#e2cfb0")}<ellipse cx="46" cy="52" rx="34" ry="28" fill="#d98a3d"/><path d="M20 70c16 14 48 12 58-8 4-9 2-18-2-24 2 22-26 38-56 32z" fill="#b9652a" stroke="none"/><ellipse cx="46" cy="52" rx="34" ry="28" fill="none"/><ellipse cx="46" cy="50" rx="11" ry="7.5" fill="#f7dfc6"/><path d="M35 50c2-5 20-6 22 0" fill="none"/>${shine(26,40,-45,9,3.5)}<path d="M40 31l3 1M54 32l3-1M65 42l2 2M28 58l2 2M62 58l3-1M46 66l3 0" stroke="#fff3cf" stroke-width="3.5"/>
 <path d="M52 82l7-13h44l7 13-5 12H57z" fill="#e7a544"/><path d="M52 82h58l-5 12H57z" fill="#c9802c"/><path d="M62 79l4-7h31l4 7z" fill="#f8cf7a" stroke="#b86f22" stroke-width="2"/>${shine(74,75,0,6,1.5)}
 <path d="M92 64c-8 1-12-7-9-13 8-1 12 6 9 13z" fill="#c98a4c"/><path d="M85 53l6 9" stroke="#8a5528" stroke-width="2"/><path d="M98 64c8 0 11-7 8-12-7 0-10 6-8 12z" fill="#c98a4c"/><path d="M105 54l-5 8" stroke="#8a5528" stroke-width="2"/>`,[]],
+sujebi:["#f3dcc0",`<path d="M22 54C8 64 8 88 28 101c8 5 56 5 64 0 20-13 20-37 6-47z" fill="#8a5030"/><path d="M84 104c22-8 32-32 14-50H86c12 16 12 36-2 50z" fill="#693820" stroke="none"/><path d="M14 68c-9 0-10 13 0 14M106 68c9 0 10 13 0 14" stroke-width="7"/><path d="M22 54C8 64 8 88 28 101c8 5 56 5 64 0 20-13 20-37 6-47" fill="none"/><path d="M20 82q10 5 20 0t20 0 20 0 20 0" fill="none" stroke="#d99a5c" stroke-width="3"/><ellipse cx="60" cy="53" rx="43" ry="16" fill="#a9663f"/><ellipse cx="60" cy="54" rx="35" ry="11.5" fill="#fbe7b4"/><path d="M31 53c2-9 14-11 18-4 4 5-2 11-9 11-6 0-10-2-9-7zM50 60c-2-8 8-13 15-9 6 4 4 12-4 13-6 1-10 0-11-4zM66 50c2-9 15-11 19-3 3 6-3 11-10 11-6 0-10-3-9-8zM48 47c2-7 12-8 16-3 2 5-3 8-9 8-4 0-8-1-7-5z" fill="#fffaf0"/><path d="M37 52l6-1M56 58l5-1M72 50l6-1" stroke="#e0cfa8" stroke-width="2.5"/><circle cx="46" cy="58" r="4.5" fill="#cfe6a0" stroke="#5c8f3c" stroke-width="2.5"/><circle cx="69" cy="60" r="4.5" fill="#cfe6a0" stroke="#5c8f3c" stroke-width="2.5"/><path d="M64 45l5-2M52 53l-4-2" stroke="#e2452f" stroke-width="3.5"/>${shine(21,70,65,7,2.5)}`,[42,60,78]],
 latte:["#d4e8cf",`<path d="M6 44C4 24 18 12 36 14c2 18-10 31-30 30z" fill="#6cb04f"/><path d="M12 39l17-18M18 33l-1-8M23 28l8 0" stroke="#3b7d35" stroke-width="2.5"/><path d="M114 40c2-16-8-26-23-25-2 15 7 26 23 25z" fill="#8cc86a"/><path d="M109 35L96 21" stroke="#4d9440" stroke-width="2.5"/>
 <ellipse cx="58" cy="98" rx="46" ry="11" fill="#fffaf0"/><ellipse cx="58" cy="96" rx="30" ry="6" fill="#e6d9c4" stroke="none"/><path d="M88 62c22-6 26 22-4 24" fill="none" stroke-width="12"/><path d="M88 62c22-6 26 22-4 24" fill="none" stroke="#fffaf0" stroke-width="6"/><path d="M20 56c0 28 12 42 38 42s38-14 38-42z" fill="#fffaf0"/><path d="M80 90c11-6 16-18 16-34H86c0 14-1 25-6 34z" fill="#e6d9c4" stroke="none"/><path d="M20 56c0 28 12 42 38 42s38-14 38-42" fill="none"/><ellipse cx="58" cy="56" rx="38" ry="15" fill="#fffaf0"/><ellipse cx="58" cy="57" rx="32" ry="11" fill="#a9683a"/>
 <path d="M58 67c-13-1-20-6-19-11 6-1 9 0 11 2-2-4 1-8 8-10 7 2 10 6 8 10 2-2 5-3 11-2 1 5-6 10-19 11z" fill="#fff1da" stroke="none"/><path d="M58 50v15" stroke="#c98a57" stroke-width="2"/>${shine(31,76,65,9,3)}`,[46,62]]
@@ -156,12 +178,16 @@ latte:["#d4e8cf",`<path d="M6 44C4 24 18 12 36 14c2 18-10 31-30 30z" fill="#6cb0
 const artOf=(k,label)=>{const a=ART[k];if(!a)return"";return `<span class="art" style="--tile:${a[0]}"><svg viewBox="0 0 120 120" role="img" aria-label="${label} 그림"><g class="food" stroke="#4a2a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">${a[1]}</g>${a[2].length?steam(...a[2]):""}</svg></span>`};
 const list=document.getElementById("list");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function bits(p){
+  const q=encodeURIComponent(p.q||("태백 "+p.n));
+  const gUrl=p.g?`https://maps.google.com/?cid=${p.g}`:`https://www.google.com/maps/search/?api=1&query=${q}`;
+  const nUrl=`https://map.naver.com/p/search/${q}`;
+  const meta=[p.h?`<span>${esc(p.h)}</span>`:"",p.off?`<span class="off">${esc(p.off)}</span>`:"",p.tel?`<span>${p.tel}</span>`:""].join("");
+  return {nUrl,gUrl,meta};
+}
 function render(f){
   list.innerHTML=P.filter(p=>f==="all"||p.t===f).map((p,i)=>{
-    const q=encodeURIComponent(p.q||("태백 "+p.n));
-    const gUrl=p.g?`https://maps.google.com/?cid=${p.g}`:`https://www.google.com/maps/search/?api=1&query=${q}`;
-    const nUrl=`https://map.naver.com/p/search/${q}`;
-    const meta=[p.h?`<span>${esc(p.h)}</span>`:"",p.off?`<span class="off">${esc(p.off)}</span>`:"",p.tel?`<span>${p.tel}</span>`:""].join("");
+    const {nUrl,gUrl,meta}=bits(p);
     return `<li class="card" style="--d:${i}">${artOf(p.i,p.il)}<div class="info"><div class="top"><span class="name">${esc(p.n)}</span><span class="kind">${esc(p.k)}</span><span class="area">${esc(p.a)}</span></div>
       <p class="menu">${esc(p.m)}</p>${meta?`<div class="meta">${meta}</div>`:""}
       <div class="links"><a href="${nUrl}" target="_blank" rel="noopener">네이버 지도</a><a href="${gUrl}" target="_blank" rel="noopener">구글 지도</a></div></div></li>`;
@@ -169,17 +195,79 @@ function render(f){
 }
 document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  render(b.dataset.f);
+  render(b.dataset.f);filterMap(b.dataset.f);
 }));
-const MAP_URL="https://taebaek-eats.vercel.app/";
+/* ---------- 지도로 보기: 번호를 누르면 소개 팝업 ---------- */
+let map=null,pins=[],lines=null,cur="all",loading=null;
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loadLeaflet(){
+  return loading=loading||new Promise((ok,no)=>{
+    const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";c.crossOrigin="";
+    c.onerror=no;c.onload=()=>{const j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";j.crossOrigin="";j.onload=ok;j.onerror=no;document.head.append(j)};
+    document.head.prepend(c);
+  });
+}
+function popup(p){
+  const {nUrl,gUrl,meta}=bits(p);
+  return `<div class="pop">${artOf(p.i,p.il)}<div class="head"><span class="name">${esc(p.n)}</span><span class="kind">${esc(p.k)}</span><span class="where">${esc(p.a)}</span></div>
+    <p class="menu">${esc(p.m)}</p>${meta?`<div class="meta">${p.tel?meta.replace(`<span>${p.tel}</span>`,`<a href="tel:${p.tel}">${p.tel}</a>`):meta}</div>`:""}
+    <div class="links"><a href="${nUrl}" target="_blank" rel="noopener">네이버 지도</a><a href="${gUrl}" target="_blank" rel="noopener">구글 지도</a></div></div>`;
+}
+function initMap(){
+  if(map){map.invalidateSize();return}
+  map=L.map("map",{fadeAnimation:!still,zoomAnimation:!still,markerZoomAnimation:!still});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  lines=L.layerGroup().addTo(map);
+  pins=P.map((p,i)=>{
+    const m=L.marker(p.ll,{title:p.n,alt:`${i+1}번 ${p.n}`,riseOnHover:true,icon:L.divIcon({className:"pinbox",html:`<span class="pin ${p.t}">${i+1}</span>`,iconSize:[36,36],popupAnchor:[0,-18]})});
+    m.p=p;m.no=i+1;
+    m.bindPopup(()=>popup(p),{minWidth:236,maxWidth:280,autoPanPadding:[14,14]});
+    m.on("popupopen",()=>m.getElement()?.classList.add("on")).on("popupclose",()=>m.getElement()?.classList.remove("on"));
+    return m.addTo(map);
+  });
+  map.on("zoomend",spread).on("moveend",edges);
+  home();spread();
+}
+/* 처음에는 시내가 크게 보이게 — 멀리 떨어진 두 곳은 위·아래 버튼으로 */
+const far=p=>Math.abs(p.ll[0]-37.165)>.02;
+function home(){map.fitBounds(L.latLngBounds(P.filter(p=>!far(p)).map(p=>p.ll)),{paddingTopLeft:[46,70],paddingBottomRight:[46,90],animate:false})}
+/* 가까운 번호끼리 겹치면 살짝 벌리고, 실제 위치를 점과 선으로 이어 줌 */
+function spread(){
+  const z=map.getZoom(),on=pins.filter(m=>map.hasLayer(m)),D=33;
+  const a=on.map(m=>{const o=map.project(m.p.ll,z);return{m,o,x:o.x,y:o.y}});
+  for(let k=0;k<120;k++){
+    a.forEach(q=>{q.x+=(q.o.x-q.x)*.04;q.y+=(q.o.y-q.y)*.04});
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+      let dx=a[j].x-a[i].x,dy=a[j].y-a[i].y,d=Math.hypot(dx,dy);if(d>=D)continue;
+      if(d<.01){dx=1;dy=0;d=1}const s=(D-d)/2/d;a[i].x-=dx*s;a[i].y-=dy*s;a[j].x+=dx*s;a[j].y+=dy*s;
+    }
+  }
+  lines.clearLayers();
+  a.forEach(q=>{
+    const far=Math.hypot(q.x-q.o.x,q.y-q.o.y)>5,ll=far?map.unproject([q.x,q.y],z):L.latLng(q.m.p.ll);q.m.setLatLng(ll);
+    if(far){L.polyline([q.m.p.ll,ll],{color:"#1f2523",weight:2,interactive:false}).addTo(lines);L.circleMarker(q.m.p.ll,{radius:4,color:"#fff",weight:1.5,fillColor:"#1f2523",fillOpacity:1,interactive:false}).addTo(lines)}
+  });
+  edges();
+}
+function edges(){
+  const b=map.getBounds();
+  document.getElementById("edge").innerHTML=pins.filter(m=>far(m.p)&&map.hasLayer(m)&&!b.contains(m.p.ll)).map(m=>{const n=m.p.ll[0]>37.165;return `<button class="${n?"n":"s"}" data-no="${m.no}">${n?"↑":"↓"} ${m.no} ${esc(m.p.n)}</button>`}).join("");
+}
+document.getElementById("edge").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const m=pins[b.dataset.no-1];
+  map.setView(m.p.ll,15,{animate:false});m.openPopup();
+});
+function filterMap(f){
+  cur=f;if(!map)return;map.closePopup();
+  pins.forEach(m=>{if(f==="all"||m.p.t===f)m.addTo(map);else m.remove()});home();spread();
+}
 function show(v){
   const m=v==="map";
   document.getElementById("t-list").setAttribute("aria-selected",!m);
   document.getElementById("t-map").setAttribute("aria-selected",m);
   document.getElementById("v-list").hidden=m;
   document.getElementById("v-map").hidden=!m;
-  const f=document.getElementById("mapframe");
-  if(m&&!f.src)f.src=MAP_URL;
+  if(m)loadLeaflet().then(()=>{const first=!map;initMap();if(first)filterMap(cur)}).catch(()=>{document.getElementById("map").innerHTML='<p style="padding:24px">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'});
 }
 document.getElementById("t-list").addEventListener("click",()=>{history.replaceState(null,"","#list");show("list")});
 document.getElementById("t-map").addEventListener("click",()=>{history.replaceState(null,"","#map");show("map")});
