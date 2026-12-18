@@ -1,0 +1,289 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>태백 맛집 지도 (미리보기)</title><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: 단일 컬럼 목록 — 분류 필터 + 가게 카드, 각 카드에 지도 앱 바로가기 */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --fg:#1f2523; --muted:#5f6a66; --line:#dde1dc;
+  --accent:#2f5d4e; --accent-soft:#e3ece7; --warn:#a4462a; --warn-soft:#f6e6df;
+  --display:"Gowun Batang",ui-serif,serif;
+  --body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151917; --surface:#1d2321; --fg:#e7ebe8; --muted:#9aa5a0; --line:#2e3633;
+  --accent:#7fb7a2; --accent-soft:#22332d; --warn:#e39478; --warn-soft:#3a2620; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151917; --surface:#1d2321; --fg:#e7ebe8; --muted:#9aa5a0; --line:#2e3633;
+  --accent:#7fb7a2; --accent-soft:#22332d; --warn:#e39478; --warn-soft:#3a2620; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
+header h1{font-family:var(--display);font-size:2rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:.4rem 0 0;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px}
+.filters button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  padding:6px 14px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.filters button:focus-visible,.links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.info{display:grid;gap:6px;min-width:0}
+/* 음식 그림: 김이 오르고, 카드에 올리면 살짝 들썩임 */
+.art{display:block;width:112px;aspect-ratio:1;border-radius:18px;background:radial-gradient(circle at 50% 62%,rgb(255 255 255/.75) 0 38%,transparent 39%),var(--tile);overflow:hidden}
+.art svg{display:block;width:100%;height:100%}
+.food{transform-origin:60px 100px;animation:breathe 3.6s ease-in-out infinite;animation-delay:calc(var(--d,0)*-.37s)}
+.card:hover .food{animation:hop .6s ease-in-out infinite}
+.steam path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:0;animation:steam 3s ease-in-out infinite;animation-delay:calc(var(--i)*.7s)}
+.flame{transform-origin:60px 72px;animation:flame .7s ease-in-out infinite alternate}
+@keyframes breathe{50%{transform:scale(1.012,.985)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.03,.97)}50%{transform:translateY(-5px) rotate(-2deg) scale(.99,1.02)}}
+@keyframes steam{0%{opacity:0;transform:translateY(10px)}40%{opacity:.95}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes flame{to{transform:scaleY(1.14) skewX(2deg)}}
+@media(max-width:480px){.card{padding:12px;gap:12px;align-items:start}.art{width:84px;border-radius:14px}.links{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.food,.card:hover .food,.flame,.steam path{animation:none}.steam path{opacity:.8}}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.name{font-weight:600;font-size:1.05rem}
+.kind{font-size:12px;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:4px}
+.area{font-size:13px;color:var(--muted);margin-left:auto}
+.menu{margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.off{color:var(--warn);background:var(--warn-soft);padding:1px 7px;border-radius:4px}
+.links{display:flex;gap:8px;margin-top:4px}
+.links a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:6px}
+.links a:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mapbox{position:relative;isolation:isolate}
+#map{height:clamp(420px,72dvh,760px);border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;font:inherit}
+.maphint{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:10px 2px 0;font-size:13px;color:var(--muted)}
+.maphint span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%}.dot.meal,.pin.meal{background:#1f6b45}.dot.cafe,.pin.cafe{background:#8a5a33}
+.pinbox{display:grid;place-items:center}
+.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 var(--body);border:2px solid #fff;box-shadow:0 1px 5px rgb(0 0 0/.4);box-sizing:border-box;transition:transform .15s}
+.pinbox:hover .pin{transform:scale(1.12)}.pinbox:focus-visible{outline:none}.pinbox:focus-visible .pin{outline:3px solid #e0502b;outline-offset:2px}
+.pinbox.on .pin{background:#e0502b;transform:scale(1.25)}
+.edge{position:absolute;inset:0;z-index:1000;pointer-events:none}
+.edge button{position:absolute;left:50%;translate:-50% 0;pointer-events:auto;font:600 13px/1 var(--body);min-height:36px;padding:0 14px;border-radius:999px;border:2px solid #fff;background:#1f6b45;color:#fff;box-shadow:0 1px 6px rgb(0 0 0/.35);cursor:pointer;white-space:nowrap}
+.edge .n{top:12px}.edge .s{bottom:28px}
+.edge button:focus-visible{outline:3px solid #e0502b;outline-offset:2px}
+.leaflet-popup-content-wrapper{border-radius:16px!important;background:var(--surface)!important;color:var(--fg)!important}
+.leaflet-popup-tip{background:var(--surface)!important}
+.leaflet-popup-content{margin:14px!important;font:14px/1.5 var(--body)}
+.leaflet-popup-close-button{width:36px!important;height:36px!important;font-size:22px!important;line-height:34px!important;color:var(--muted)!important}
+.pop{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 12px;align-items:center}
+.pop .art{width:84px;border-radius:14px}
+.pop .head{padding-right:18px}.pop .name{display:block;line-height:1.35;margin-bottom:3px}
+.pop .menu{margin:0!important;grid-column:1/-1}.pop .meta,.pop .links{grid-column:1/-1;margin:0}
+.pop .where{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.pop .meta a{color:var(--accent)}.pop .links a{color:var(--accent);padding:7px 12px}
+footer{margin-top:24px;font-size:12px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>태백 맛집 지도</h1>
+    <p>식당 12곳, 카페 3곳. 가게마다 네이버·구글 지도로 바로 열 수 있어요.</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="보기 방식">
+    <button role="tab" id="t-list" aria-selected="true" aria-controls="v-list">목록으로 보기</button>
+    <button role="tab" id="t-map" aria-selected="false" aria-controls="v-map">지도로 보기</button>
+  </div>
+  <div class="filters" role="group" aria-label="분류">
+    <button id="f-all" data-f="all" aria-pressed="true">전체</button>
+    <button id="f-meal" data-f="meal" aria-pressed="false">식사</button>
+    <button id="f-cafe" data-f="cafe" aria-pressed="false">카페</button>
+  </div>
+  <section id="v-list" role="tabpanel" aria-labelledby="t-list">
+  <ul class="list" id="list"></ul>
+  </section>
+  <section id="v-map" role="tabpanel" aria-labelledby="t-map" hidden>
+    <div class="mapbox"><div id="map" role="region" aria-label="태백 맛집 지도"></div><div class="edge" id="edge"></div></div>
+    <p class="maphint">번호를 누르면 가게 소개가 열려요. <span><i class="dot meal"></i>식사</span> <span><i class="dot cafe"></i>카페</span></p>
+  </section>
+  <footer>영업시간은 구글 지도 기준(2026년 10월)이에요. 방문 전에 한 번 확인해 주세요.</footer>
+</div>
+
+<script>
+const P=[
+ {n:"이모네식당",ll:[37.1763145,128.9868425],i:"baekban",il:"백반",k:"한식",t:"meal",a:"태백역 앞",m:"집밥 같은 백반과 반찬",h:"24시간",tel:"033-553-5812",g:"1941832082308481171"},
+ {n:"청솔칼국수",ll:[37.1752349,128.9884474],i:"kalguksu",il:"칼국수",k:"칼국수",t:"meal",a:"황지동 253-108",m:"칼국수",q:"태백시 황지동 253-108"},
+ {n:"미가구이",ll:[37.1687155,128.9913771],i:"samgyup",il:"생삼겹살",k:"고깃집",t:"meal",a:"시내",m:"두툼한 생삼겹살, 묵은지볶음",h:"매일 10:00–23:00",tel:"033-552-5042",g:"7726863315866323174"},
+ {n:"이태리집",ll:[37.1663295,128.9863796],i:"pasta",il:"파스타",k:"이탈리안",t:"meal",a:"번영로",m:"파스타, 떡볶이",h:"평일 11:00–21:00 · 토 11:00–15:00",off:"일요일 휴무",tel:"033-553-9900",g:"14726788216951800091"},
+ {n:"그집쭈꾸미",ll:[37.1613152,128.9907907],i:"jjukkumi",il:"쭈꾸미볶음",k:"쭈꾸미",t:"meal",a:"시내",m:"쭈꾸미볶음, 마무리는 볶음밥",h:"매일 11:00–21:00",tel:"033-533-8901",g:"2156927255912613858"},
+ {n:"도야지",ll:[37.1586793,128.9879001],i:"yeontan",il:"연탄 돼지구이",k:"돼지구이",t:"meal",a:"시내",m:"연탄 돼지구이",h:"매일 10:00–21:30",tel:"033-554-1189",g:"6928074590855349894"},
+ {n:"웍",ll:[37.1620761,128.9824105],i:"dongpo",il:"동파육",k:"중식",t:"meal",a:"시내",m:"동파육, 짬뽕",tel:"033-554-3317",g:"4201925550826693960"},
+ {n:"미찌",ll:[37.1550734,128.9860502],i:"sushi",il:"일식",k:"일식",t:"meal",a:"시내 남쪽",m:"일식",h:"11:00–19:30",off:"월요일 휴무",g:"16739174107829640907"},
+ {n:"초막고갈두",ll:[37.2051716,128.9832449],i:"jorim",il:"생선·두부조림",k:"생선·두부조림",t:"meal",a:"백두대간로 · 북쪽 외곽",m:"고등어·갈치·두부조림. 점심 장사만 하고 대기가 있을 수 있어요",h:"10:00–15:00",off:"일요일 휴무",tel:"033-553-7388",g:"15311497736786341779"},
+ {n:"강산막국수",ll:[37.1363502,128.9757542],i:"makguksu",il:"막국수",k:"막국수",t:"meal",a:"남쪽 외곽",m:"막국수, 감자전",h:"매일 11:30–21:00",tel:"033-552-6680",g:"6675456171451850695"},
+ {n:"꼬마전병",ll:[37.1590365,128.9812442],i:"jeonbyeong",il:"전병",k:"전병",t:"meal",a:"황지동 404-2",m:"전병",tel:"033-552-6272",q:"태백 꼬마전병",g:"2348784518371042910"},
+ {n:"카페 나무",ll:[37.162678,128.982465],i:"burger",il:"버거와 커피",k:"카페",t:"cafe",a:"시내",m:"커피, 버거, 디저트",off:"월요일 휴무",tel:"033-554-3373",g:"1873284966812217919"},
+ {n:"베이크우드",ll:[37.1759575,128.988552],i:"bakery",il:"휘낭시에와 베이글",k:"카페·베이커리",t:"cafe",a:"황지로 · 태백역 근처",m:"휘낭시에 맛집. 베이글·빵과 커피",h:"평일 09:30–20:00 · 주말 11:30–20:00",tel:"033-554-0515",q:"태백 베이크우드",g:"5698639423397138755"},
+ {n:"숲향긋 카페",ll:[37.154059,128.98264],i:"latte",il:"커피",k:"카페",t:"cafe",a:"시내 남쪽",m:"커피",g:"13734336807386761295"},
+ {n:"항아리수제비",ll:[37.1610975,128.9865193],i:"sujebi",il:"항아리수제비",k:"수제비",t:"meal",a:"번영로 192-3",m:"항아리수제비, 칼국수, 장칼국수",tel:"033-553-6039"}
+];
+/* 가게별 음식 그림 (직접 그린 SVG) — key: 배경색, 그림, 설명 */
+const steam=(...xs)=>`<g class="steam">${xs.map((x,i)=>`<path style="--i:${i}" d="M${x} 34c-5-5 5-9 0-15s4-8 1-12"/>`).join("")}</g>`;
+const shine=(x,y,r=-25,a=7,b=3)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${r} ${x} ${y})" fill="#fff" opacity=".75" stroke="none"/>`;
+/* 앞에서 본 그릇: 테두리 타원 + 몸통 */
+const bowl=(c,d,soup)=>`<path d="M16 62c1 26 18 42 44 42s43-16 44-42z" fill="${c}"/><path d="M86 94c10-7 17-18 18-32H92c0 13-2 23-6 32z" fill="${d}" stroke="none"/><path d="M16 62c1 26 18 42 44 42s43-16 44-42" fill="none"/><ellipse cx="60" cy="62" rx="44" ry="17" fill="${c}"/><ellipse cx="60" cy="63" rx="37" ry="12.5" fill="${soup}"/>`;
+const plate=(c="#fffaf0",d="#e6d9c4")=>`<ellipse cx="60" cy="86" rx="50" ry="20" fill="${d}"/><ellipse cx="60" cy="82" rx="50" ry="20" fill="${c}"/><ellipse cx="60" cy="81" rx="37" ry="13" fill="none" stroke="${d}" stroke-width="2.5"/>`;
+const ART={
+baekban:["#ffe3b8",`<path d="M22 46c0 24 14 36 32 36s32-12 32-36z" fill="#7fb2d9"/><path d="M72 76c9-6 14-16 14-30H76c0 12-1 22-4 30z" fill="#5c93c0" stroke="none"/><path d="M24 46c-2-30 62-34 60 0z" fill="#fffdf6"/><path d="M22 46c0 24 14 36 32 36s32-12 32-36z" fill="none"/><path d="M34 36l4-4M46 30l5 1M60 29l4 3M42 40l5-1M56 38l5 2M70 38l3 3" stroke="#d9cdb4" stroke-width="2.5"/>
+<path d="M8 86c1 12 8 18 19 18s18-6 19-18z" fill="#fff6e6"/><ellipse cx="27" cy="86" rx="19" ry="7.5" fill="#fff6e6"/><path d="M14 85c2-9 10-5 12-9 5-3 8 3 13 6 2 6-24 9-25 3z" fill="#e2452f"/><path d="M21 83l6-3M30 84l5-2" stroke="#ffb59b" stroke-width="2.5"/>
+<path d="M52 92c1 11 8 16 17 16s17-5 18-16z" fill="#fff6e6"/><ellipse cx="69.5" cy="92" rx="17.5" ry="7" fill="#fff6e6"/><path d="M58 91c2-8 6-5 10-9 6-1 8 5 13 8-1 6-23 7-23 1z" fill="#5fa049"/><path d="M64 89q4-5 8-1t6 0" fill="none" stroke="#a9d67f" stroke-width="2.5"/>
+<ellipse cx="99" cy="76" rx="14" ry="10" fill="#fffdf6"/><circle cx="99" cy="75" r="5.5" fill="#ffb92e"/>${shine(97,73,0,1.6,1.2)}`,[42,56,70]],
+kalguksu:["#dcebd3",`${bowl("#f6efe2","#dccdb2","#fbe7b4")}<path d="M28 63c6-9 12 7 18-1s12 8 18 0 12 7 18 0 6 3 9 1M32 69c6-6 11 4 17-2s12 5 18-1 12 3 17-1M34 57c6-5 11 4 17-1s11 4 17 0 11 3 16 0" fill="none" stroke="#c99b54" stroke-width="7"/><path d="M28 63c6-9 12 7 18-1s12 8 18 0 12 7 18 0 6 3 9 1M32 69c6-6 11 4 17-2s12 5 18-1 12 3 17-1M34 57c6-5 11 4 17-1s11 4 17 0 11 3 16 0" fill="none" stroke="#fff6dc" stroke-width="4"/>
+<circle cx="43" cy="60" r="6.5" fill="#cfe6a0" stroke="#5c8f3c"/><circle cx="54" cy="55" r="6" fill="#cfe6a0" stroke="#5c8f3c"/><path d="M68 64c-3-11 17-14 19-3-5 7-14 8-19 3z" fill="#e9d6bd"/><path d="M73 63l1-6M78 64v-8M83 62l-1-6" stroke="#a98b6c" stroke-width="2"/><path d="M58 68l7 3M62 64l-5-1" stroke="#e2452f" stroke-width="3.5"/>${shine(30,82,60,8,3)}<path d="M26 92q34 14 68-2" fill="none" stroke="#7fb2d9" stroke-width="3"/>`,[40,60,80]],
+samgyup:["#ffd9d1",`<path d="M10 74l14-16h74l12 16-10 24H20z" fill="#4b4f58"/><path d="M10 74h100l-10 24H20z" fill="#343842"/><path d="M28 74v22M44 74v24M60 74v24M76 74v24M92 74v22" stroke="#5b606c" stroke-width="3"/>
+<g><path d="M18 62c2-8 8-12 16-11l32 3c7 1 8 7 5 11-2 5-6 8-13 7l-31-2c-7-1-10-4-9-8z" fill="#fff0e6"/><path d="M21 61c7-7 14-2 22-4s17 4 27 2M22 66c9-2 15 2 23 0s14 2 21 1" fill="none" stroke="#f0776f" stroke-width="5"/><path d="M18 62c2-8 8-12 16-11l32 3c7 1 8 7 5 11-2 5-6 8-13 7l-31-2c-7-1-10-4-9-8z" fill="none"/></g>
+<path d="M44 46c2-8 9-11 17-10l33 4c7 1 9 7 6 12-2 5-7 7-14 6l-33-3c-7-1-10-4-9-9z" fill="#fff0e6"/><path d="M48 45c8-6 14-1 22-2s17 5 27 4M48 50c9-2 16 3 24 1s15 2 22 2" fill="none" stroke="#f0776f" stroke-width="5.5"/><path d="M44 46c2-8 9-11 17-10l33 4c7 1 9 7 6 12-2 5-7 7-14 6l-33-3c-7-1-10-4-9-9z" fill="none"/>${shine(59,40,6,6,2)}
+<path d="M74 66c5-9 10-3 14-6s11 1 13 7c-3 7-10 6-14 5s-12 1-13-6z" fill="#d8402b"/><path d="M80 66l6-3M89 68l6-3" stroke="#ffb59b" stroke-width="2.5"/>`,[30,56,82]],
+pasta:["#dff0df",`${plate("#ffffff","#d8d4ce")}<path d="M26 78c0-22 14-38 34-38s34 16 34 38c-8 12-60 12-68 0z" fill="#ffd36b"/><path d="M30 76c8-18 20 4 30-10s20 8 30 6M32 66c10-16 20 4 30-8s16 6 26 4M40 54c8-8 14 4 22-2s12 4 18 3M34 82c10-6 18 2 28-3s18 3 26-2" fill="none" stroke="#e09a2c" stroke-width="3"/><path d="M38 52c4-15 38-17 45 0 4 8-6 8-9 14-5 5-9-3-15 1s-9-2-13-3-11-5-8-12z" fill="#e2452f"/>${shine(51,48,-20,7,3)}<circle cx="68" cy="53" r="5.5" fill="#a8452a"/><circle cx="55" cy="58" r="5" fill="#a8452a"/>
+<path d="M59 43c-13 2-17-8-16-14 9-1 16 4 16 14zM60 43c0-11 8-15 16-13 1 8-6 14-16 13z" fill="#5fa049"/><path d="M47 32l10 9M73 33l-11 9" stroke="#2f6b2c" stroke-width="2"/>`,[]],
+jjukkumi:["#ffdcc2",`<path d="M102 72l14-5" stroke-width="9"/><path d="M102 72l14-5" stroke="#8a5a3a" stroke-width="4"/><path d="M10 70c2 22 20 32 50 32s48-10 50-32z" fill="#3b3f49"/><ellipse cx="60" cy="70" rx="50" ry="18" fill="#545a67"/><ellipse cx="60" cy="71" rx="42" ry="13" fill="#d8341f"/>
+<path d="M40 66c-6 4-12-2-17 4M46 70c-2 8-12 4-13 10M57 72c-1 7-6 5-6 11M66 72c2 7 7 4 7 10M76 70c3 7 11 3 14 8M81 65c7 4 12-1 17 4" fill="none" stroke-width="12"/><path d="M40 66c-6 4-12-2-17 4M46 70c-2 8-12 4-13 10M57 72c-1 7-6 5-6 11M66 72c2 7 7 4 7 10M76 70c3 7 11 3 14 8M81 65c7 4 12-1 17 4" fill="none" stroke="#f0603f" stroke-width="7"/>
+<path d="M37 60c-5-16 4-34 24-34s29 18 23 34c-5 13-42 13-47 0z" fill="#f0603f"/><path d="M74 69c10-4 13-9 11-21-2-9-7-15-12-18 5 14 6 28 1 39z" fill="#cf4227" stroke="none"/><path d="M37 60c-5-16 4-34 24-34s29 18 23 34" fill="none"/>${shine(48,38,-40,8,3.5)}<circle cx="51" cy="56" r="3.6" fill="#4a2a20" stroke="none"/><circle cx="70" cy="56" r="3.6" fill="#4a2a20" stroke="none"/><circle cx="52.2" cy="54.8" r="1.2" fill="#fff" stroke="none"/><circle cx="71.2" cy="54.8" r="1.2" fill="#fff" stroke="none"/><path d="M57 61q3.5 4 7 0" fill="none" stroke-width="2.5"/><circle cx="45" cy="61" r="3" fill="#ffa98c" stroke="none"/><circle cx="76" cy="61" r="3" fill="#ffa98c" stroke="none"/><path d="M30 64l3-1M88 64l3 1M60 80l3-1M42 78l3 1" stroke="#fff3cf" stroke-width="3"/><path d="M62 42l3 1M55 33l3-1M70 38l2 2" stroke="#fff3cf" stroke-width="3"/>`,[28,94]],
+yeontan:["#ffd9a8",`<path d="M22 70v26c0 18 76 18 76 0V70z" fill="#4a4548"/><path d="M84 106c9-2 14-6 14-10V72c-4 4-8 5-14 7z" fill="#2f2b2e" stroke="none"/><path d="M22 70v26c0 18 76 18 76 0V70" fill="none"/><ellipse cx="60" cy="70" rx="38" ry="15" fill="#5c5558"/><g fill="#ff8a2a" stroke="#c23a12" stroke-width="2"><ellipse cx="60" cy="70" rx="5" ry="3"/><ellipse cx="45" cy="68" rx="5" ry="3"/><ellipse cx="75" cy="68" rx="5" ry="3"/><ellipse cx="52" cy="77" rx="5" ry="3"/><ellipse cx="68" cy="77" rx="5" ry="3"/><ellipse cx="36" cy="74" rx="4" ry="2.5"/><ellipse cx="84" cy="74" rx="4" ry="2.5"/></g>
+<g class="flame"><path d="M42 68c-8-10 2-14 1-24 9 6 12 16 6 24zM60 70c-9-11 2-17 0-28 11 8 14 20 7 28zM78 68c-7-9 2-13 1-22 8 6 11 15 5 22z" fill="#ff7a1f" stroke="#d8431a" stroke-width="2"/><path d="M45 67c-2-5 1-7 1-10 4 4 3 8 1 10zM63 69c-3-6 1-8 1-13 5 5 4 10 1 13zM81 67c-2-5 1-6 1-9 3 3 3 7 0 9z" fill="#ffdf5a" stroke="none"/></g>
+<path d="M8 48h104" stroke="#6c727f" stroke-width="5"/><path d="M14 46c0-10 8-15 17-14l14 2c8 1 10 12 2 14z" fill="#c9713f"/><path d="M18 41q12-5 29 2" fill="none" stroke="#ffd9b0" stroke-width="4"/><path d="M56 46c-2-12 8-17 18-15l22 3c10 2 12 11 5 13z" fill="#c9713f"/><path d="M61 40q16-6 39 3" fill="none" stroke="#ffd9b0" stroke-width="4"/><path d="M25 46l4-11M36 47l4-11M70 46l5-13M84 46l5-11" stroke="#7a3519" stroke-width="3"/>`,[34,80]],
+dongpo:["#f9d3c3",`${plate("#e9f2f5","#b4ccd6")}<path d="M16 80c-5-14 5-24 14-20 4-8 16-5 16 5l-4 18z" fill="#6cb04f"/><path d="M24 80c0-8 4-14 10-16M33 82l4-14" stroke="#e9f7c9" stroke-width="4"/><path d="M104 80c5-14-5-24-14-20-4-8-16-5-16 5l4 18z" fill="#6cb04f"/><path d="M96 80c0-8-4-14-10-16M87 82l-4-14" stroke="#e9f7c9" stroke-width="4"/>
+<path d="M28 62h33v25H28z" fill="#b5562b"/><path d="M28 70h33M28 79h33" stroke="#ffd9ad" stroke-width="5"/><path d="M28 62l6-7h33l-6 7z" fill="#8c3414"/><path d="M61 62l6-7v25l-6 7z" fill="#8f3d1b"/><path d="M28 62h33v25H28zM61 62l6-7v25l-6 7" fill="none"/>
+<path d="M61 66h29v23H61z" fill="#b5562b"/><path d="M61 73h29M61 82h29" stroke="#ffd9ad" stroke-width="5"/><path d="M61 66l6-7h29l-6 7z" fill="#8c3414"/><path d="M90 66l6-7v23l-6 7z" fill="#8f3d1b"/><path d="M61 66h29v23H61zM90 66l6-7v23l-6 7" fill="none"/>
+<path d="M44 37h33v25H44z" fill="#b5562b"/><path d="M44 45h33M44 54h33" stroke="#ffd9ad" stroke-width="5"/><path d="M44 37l7-8h33l-7 8z" fill="#9c3c17"/><path d="M77 37l7-8v25l-7 8z" fill="#8f3d1b"/><path d="M44 37h33v25H44zM77 37l7-8v25l-7 8" fill="none"/>${shine(62,33,0,9,2)}${shine(43,58.5,0,7,1.6)}${shine(78,62.5,0,6,1.5)}<path d="M40 95q20 5 40 0" fill="none" stroke="#8c3414" stroke-width="4"/>`,[52,74]],
+sushi:["#d5e8f2",`<path d="M12 80h96v10H12z" fill="#d9a066"/><path d="M12 80l10-12h76l10 12z" fill="#efc08a"/><path d="M22 90h12v10H22zM86 90h12v10H86z" fill="#b87f48"/>
+<path d="M18 72c-2-16 6-20 20-20s22 5 20 20c-2 7-38 7-40 0z" fill="#fffdf6"/><path d="M24 70l3-2M34 72l3-2M45 71l3-1M52 67l2-2" stroke="#d9cdb4" stroke-width="2.5"/><path d="M12 60c4-18 16-23 29-21s21 10 22 22c-9-6-17-7-26-6s-17 2-25 5z" fill="#ff8a55"/><path d="M24 55l5-12M34 53l5-13M45 53l4-11M54 56l2-8" stroke="#ffd3b5" stroke-width="3.5"/><path d="M12 60c4-18 16-23 29-21s21 10 22 22c-9-6-17-7-26-6s-17 2-25 5z" fill="none"/>
+<path d="M66 74c-2-15 6-19 18-19s21 4 19 19c-2 6-35 6-37 0z" fill="#fffdf6"/><path d="M72 72l3-2M96 71l2-2" stroke="#d9cdb4" stroke-width="2.5"/><path d="M62 60c0-10 4-15 11-15h24c7 0 10 6 10 15-6 4-39 4-45 0z" fill="#ffd257"/><path d="M78 45h12v31H78z" fill="#2f4a3c"/>${shine(70,51,-30,4,2)}${shine(26,48,-40,5,2)}
+`,[]],
+jorim:["#fbd7b5",`<path d="M4 72h112" stroke="#3b3330" stroke-width="11"/><path d="M12 66c0 26 18 38 48 38s48-12 48-38z" fill="#5d4a42"/><path d="M90 95c12-6 18-16 18-29H96c0 13-2 22-6 29z" fill="#43342e" stroke="none"/><path d="M12 66c0 26 18 38 48 38s48-12 48-38" fill="none"/><ellipse cx="60" cy="66" rx="48" ry="18" fill="#75605a"/><ellipse cx="60" cy="67" rx="41" ry="13.5" fill="#d3401f"/>
+<path d="M64 74l15-7 18 5-15 8z" fill="#fff6dc"/><path d="M64 74v6l18 6v-6z" fill="#f3dfb5"/><path d="M82 80v6l15-8v-6z" fill="#e2c88f"/><path d="M69 74l12 4" stroke="#d3401f" stroke-width="3"/>
+<path d="M22 58c10-19 38-21 56-7 4-5 11-10 19-10-4 7-4 13 1 20-8 1-15-2-20-7-17 14-43 15-56 4z" fill="#6e9fbb"/><path d="M22 58c13 11 39 10 56-4l-8-1c-15 5-32 7-48 5z" fill="#eef4f2" stroke="none"/><path d="M38 46q4 5 2 10M49 42q5 5 2 11M60 42q5 5 1 10" fill="none" stroke="#33566d" stroke-width="3.5"/><path d="M22 58c10-19 38-21 56-7 4-5 11-10 19-10-4 7-4 13 1 20-8 1-15-2-20-7-17 14-43 15-56 4z" fill="none"/><circle cx="31" cy="54" r="3.4" fill="#fff" stroke-width="2"/><circle cx="31" cy="54" r="1.2" fill="#4a2a20" stroke="none"/>
+<ellipse cx="38" cy="74" rx="10" ry="5" fill="#ffe2b0"/><ellipse cx="52" cy="77" rx="3.5" ry="2.5" fill="none" stroke="#5fa049" stroke-width="3"/><ellipse cx="22" cy="69" rx="3" ry="2.3" fill="none" stroke="#5fa049" stroke-width="3"/><path d="M58 70l7-2" stroke="#ffe08a" stroke-width="3.5"/>`,[44,62,82]],
+makguksu:["#e3e6f3",`${bowl("#e3e7ec","#b3bac5","#c9552f")}<path d="M28 62c0-22 12-32 32-32s32 10 32 32c-8 9-56 9-64 0z" fill="#a9866a"/><path d="M32 60c8-14 16 2 26-8s20 6 30 4M34 50c8-10 16 4 26-6s18 6 26 4M42 40c8-6 14 3 21-2s9 3 14 2M34 66c10-5 18 2 27-2s17 2 25-2" fill="none" stroke="#6f513b" stroke-width="3"/>
+<path d="M40 41c5-11 34-12 41 0-4 8-9 4-14 8s-11-3-15-1-10-2-12-7z" fill="#d8341f"/>
+<path d="M30 56l9-13 8 8-7 11zM37 60l9-12 8 7-7 10z" fill="#a9d67f" stroke="#4d8a36"/><ellipse cx="74" cy="52" rx="13" ry="10" fill="#fffdf6" transform="rotate(-12 74 52)"/><circle cx="75" cy="52" r="5.8" fill="#ffb92e"/>${shine(73,50,0,1.8,1.2)}<path d="M55 34l3-1M63 36l3 1M70 38l2 2M49 38l2-1" stroke="#fff3cf" stroke-width="3"/><path d="M54 28l14-6 4 12-13 3z" fill="#2f4a3c"/>${shine(30,80,62,9,3)}`,[]],
+jeonbyeong:["#e6dcef",`${plate("#c98f58","#9a6535")}
+<path d="M30 62l52-24c9-3 17 11 9 17L44 80z" fill="#b9ab9f"/><path d="M40 60l8 14M52 54l8 14M65 48l8 14" stroke="#8d7c70" stroke-width="3"/><path d="M48 55l6-1M60 52l5-3M76 44l5 0" stroke="#d99a4a" stroke-width="4"/><ellipse cx="37" cy="71" rx="10" ry="12.5" fill="#cfc3b8" transform="rotate(-25 37 71)"/><ellipse cx="37" cy="71" rx="6.2" ry="8.5" fill="#e2452f" transform="rotate(-25 37 71)"/><path d="M34 68l4-1M36 74l4-2" stroke="#ffd9ad" stroke-width="2.5"/>
+<path d="M52 78l42-18c9-3 16 10 8 16L64 96z" fill="#b9ab9f"/><path d="M62 76l7 13M74 70l8 14M86 66l7 12" stroke="#8d7c70" stroke-width="3"/><path d="M70 72l5-2M84 67l5-1" stroke="#d99a4a" stroke-width="4"/><ellipse cx="58" cy="87" rx="10" ry="12.5" fill="#cfc3b8" transform="rotate(-25 58 87)"/><ellipse cx="58" cy="87" rx="6.2" ry="8.5" fill="#e2452f" transform="rotate(-25 58 87)"/><path d="M55 84l4-1M57 90l4-2" stroke="#ffd9ad" stroke-width="2.5"/><path d="M60 83l2 3" stroke="#7dbb5a" stroke-width="3"/><path d="M38 66l2 3" stroke="#7dbb5a" stroke-width="3"/>`,[40,66]],
+burger:["#ffe0a3",`<path d="M76 46h32l-4 54H80z" fill="#fffdf6"/><path d="M77.5 62h29l-1.7 22H79z" fill="#8a5a3a"/><path d="M73 38h38v9H73z" fill="#6b4029"/><path d="M78 38l2-7h24l2 7z" fill="#6b4029"/><path d="M92 79c-8 0-9-9-3-12 5 1 8 8 3 12z" fill="#b9dc8c" stroke="none"/>
+<path d="M8 84c0 16 8 18 36 18s36-2 36-18z" fill="#e79a43"/><path d="M6 78c0-6 76-6 76 0s-76 12-76 0z" fill="#7a3f22"/><path d="M6 70h76l-12 7-8 7-9-7H6z" fill="#ffc93a"/><path d="M4 67c6-7 10 3 17-2s12 5 19 0 12 5 19 0 12 4 19-1 8 6 4 8c-12 4-66 4-76 1-4-2-4-4-2-6z" fill="#86c25a"/><path d="M10 62h67c3 0 3 6 0 6H10c-3 0-3-6 0-6z" fill="#e2452f"/><path d="M7 60c0-22 14-33 37-33s37 11 37 33c0 4-74 4-74 0z" fill="#f2ae55"/><path d="M68 62c9 0 13 0 13-2 0-14-6-24-16-29 5 10 6 20 3 31z" fill="#d98a35" stroke="none"/><path d="M7 60c0-22 14-33 37-33s37 11 37 33c0 4-74 4-74 0z" fill="none"/>${shine(23,42,-45,8,3)}<path d="M37 36l3-1M49 34l3 1M44 43l3 0M58 41l3 2M32 47l3-1M54 51l3 0" stroke="#fff3cf" stroke-width="3.5"/>`,[]],
+bakery:["#f7dfc6",`${plate("#fffaf0","#e2cfb0")}<ellipse cx="46" cy="52" rx="34" ry="28" fill="#d98a3d"/><path d="M20 70c16 14 48 12 58-8 4-9 2-18-2-24 2 22-26 38-56 32z" fill="#b9652a" stroke="none"/><ellipse cx="46" cy="52" rx="34" ry="28" fill="none"/><ellipse cx="46" cy="50" rx="11" ry="7.5" fill="#f7dfc6"/><path d="M35 50c2-5 20-6 22 0" fill="none"/>${shine(26,40,-45,9,3.5)}<path d="M40 31l3 1M54 32l3-1M65 42l2 2M28 58l2 2M62 58l3-1M46 66l3 0" stroke="#fff3cf" stroke-width="3.5"/>
+<path d="M52 82l7-13h44l7 13-5 12H57z" fill="#e7a544"/><path d="M52 82h58l-5 12H57z" fill="#c9802c"/><path d="M62 79l4-7h31l4 7z" fill="#f8cf7a" stroke="#b86f22" stroke-width="2"/>${shine(74,75,0,6,1.5)}
+<path d="M92 64c-8 1-12-7-9-13 8-1 12 6 9 13z" fill="#c98a4c"/><path d="M85 53l6 9" stroke="#8a5528" stroke-width="2"/><path d="M98 64c8 0 11-7 8-12-7 0-10 6-8 12z" fill="#c98a4c"/><path d="M105 54l-5 8" stroke="#8a5528" stroke-width="2"/>`,[]],
+sujebi:["#f3dcc0",`<path d="M22 54C8 64 8 88 28 101c8 5 56 5 64 0 20-13 20-37 6-47z" fill="#8a5030"/><path d="M84 104c22-8 32-32 14-50H86c12 16 12 36-2 50z" fill="#693820" stroke="none"/><path d="M14 68c-9 0-10 13 0 14M106 68c9 0 10 13 0 14" stroke-width="7"/><path d="M22 54C8 64 8 88 28 101c8 5 56 5 64 0 20-13 20-37 6-47" fill="none"/><path d="M20 82q10 5 20 0t20 0 20 0 20 0" fill="none" stroke="#d99a5c" stroke-width="3"/><ellipse cx="60" cy="53" rx="43" ry="16" fill="#a9663f"/><ellipse cx="60" cy="54" rx="35" ry="11.5" fill="#fbe7b4"/><path d="M31 53c2-9 14-11 18-4 4 5-2 11-9 11-6 0-10-2-9-7zM50 60c-2-8 8-13 15-9 6 4 4 12-4 13-6 1-10 0-11-4zM66 50c2-9 15-11 19-3 3 6-3 11-10 11-6 0-10-3-9-8zM48 47c2-7 12-8 16-3 2 5-3 8-9 8-4 0-8-1-7-5z" fill="#fffaf0"/><path d="M37 52l6-1M56 58l5-1M72 50l6-1" stroke="#e0cfa8" stroke-width="2.5"/><circle cx="46" cy="58" r="4.5" fill="#cfe6a0" stroke="#5c8f3c" stroke-width="2.5"/><circle cx="69" cy="60" r="4.5" fill="#cfe6a0" stroke="#5c8f3c" stroke-width="2.5"/><path d="M64 45l5-2M52 53l-4-2" stroke="#e2452f" stroke-width="3.5"/>${shine(21,70,65,7,2.5)}`,[42,60,78]],
+latte:["#d4e8cf",`<path d="M6 44C4 24 18 12 36 14c2 18-10 31-30 30z" fill="#6cb04f"/><path d="M12 39l17-18M18 33l-1-8M23 28l8 0" stroke="#3b7d35" stroke-width="2.5"/><path d="M114 40c2-16-8-26-23-25-2 15 7 26 23 25z" fill="#8cc86a"/><path d="M109 35L96 21" stroke="#4d9440" stroke-width="2.5"/>
+<ellipse cx="58" cy="98" rx="46" ry="11" fill="#fffaf0"/><ellipse cx="58" cy="96" rx="30" ry="6" fill="#e6d9c4" stroke="none"/><path d="M88 62c22-6 26 22-4 24" fill="none" stroke-width="12"/><path d="M88 62c22-6 26 22-4 24" fill="none" stroke="#fffaf0" stroke-width="6"/><path d="M20 56c0 28 12 42 38 42s38-14 38-42z" fill="#fffaf0"/><path d="M80 90c11-6 16-18 16-34H86c0 14-1 25-6 34z" fill="#e6d9c4" stroke="none"/><path d="M20 56c0 28 12 42 38 42s38-14 38-42" fill="none"/><ellipse cx="58" cy="56" rx="38" ry="15" fill="#fffaf0"/><ellipse cx="58" cy="57" rx="32" ry="11" fill="#a9683a"/>
+<path d="M58 67c-13-1-20-6-19-11 6-1 9 0 11 2-2-4 1-8 8-10 7 2 10 6 8 10 2-2 5-3 11-2 1 5-6 10-19 11z" fill="#fff1da" stroke="none"/><path d="M58 50v15" stroke="#c98a57" stroke-width="2"/>${shine(31,76,65,9,3)}`,[46,62]]
+};
+const artOf=(k,label)=>{const a=ART[k];if(!a)return"";return `<span class="art" style="--tile:${a[0]}"><svg viewBox="0 0 120 120" role="img" aria-label="${label} 그림"><g class="food" stroke="#4a2a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">${a[1]}</g>${a[2].length?steam(...a[2]):""}</svg></span>`};
+const list=document.getElementById("list");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function bits(p){
+  const q=encodeURIComponent(p.q||("태백 "+p.n));
+  const gUrl=p.g?`https://maps.google.com/?cid=${p.g}`:`https://www.google.com/maps/search/?api=1&query=${q}`;
+  const nUrl=`https://map.naver.com/p/search/${q}`;
+  const meta=[p.h?`<span>${esc(p.h)}</span>`:"",p.off?`<span class="off">${esc(p.off)}</span>`:"",p.tel?`<span>${p.tel}</span>`:""].join("");
+  return {nUrl,gUrl,meta};
+}
+function render(f){
+  list.innerHTML=P.filter(p=>f==="all"||p.t===f).map((p,i)=>{
+    const {nUrl,gUrl,meta}=bits(p);
+    return `<li class="card" style="--d:${i}">${artOf(p.i,p.il)}<div class="info"><div class="top"><span class="name">${esc(p.n)}</span><span class="kind">${esc(p.k)}</span><span class="area">${esc(p.a)}</span></div>
+      <p class="menu">${esc(p.m)}</p>${meta?`<div class="meta">${meta}</div>`:""}
+      <div class="links"><a href="${nUrl}" target="_blank" rel="noopener">네이버 지도</a><a href="${gUrl}" target="_blank" rel="noopener">구글 지도</a></div></div></li>`;
+  }).join("");
+}
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  render(b.dataset.f);filterMap(b.dataset.f);
+}));
+/* ---------- 지도로 보기: 번호를 누르면 소개 팝업 ---------- */
+let map=null,pins=[],lines=null,cur="all",loading=null;
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loadLeaflet(){
+  return loading=loading||new Promise((ok,no)=>{
+    const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";c.crossOrigin="";
+    c.onerror=no;c.onload=()=>{const j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";j.crossOrigin="";j.onload=ok;j.onerror=no;document.head.append(j)};
+    document.head.prepend(c);
+  });
+}
+function popup(p){
+  const {nUrl,gUrl,meta}=bits(p);
+  return `<div class="pop">${artOf(p.i,p.il)}<div class="head"><span class="name">${esc(p.n)}</span><span class="kind">${esc(p.k)}</span><span class="where">${esc(p.a)}</span></div>
+    <p class="menu">${esc(p.m)}</p>${meta?`<div class="meta">${p.tel?meta.replace(`<span>${p.tel}</span>`,`<a href="tel:${p.tel}">${p.tel}</a>`):meta}</div>`:""}
+    <div class="links"><a href="${nUrl}" target="_blank" rel="noopener">네이버 지도</a><a href="${gUrl}" target="_blank" rel="noopener">구글 지도</a></div></div>`;
+}
+function initMap(){
+  if(map){map.invalidateSize();return}
+  map=L.map("map",{zoomSnap:.5,fadeAnimation:!still,zoomAnimation:!still,markerZoomAnimation:!still});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  lines=L.layerGroup().addTo(map);
+  pins=P.map((p,i)=>{
+    const m=L.marker(p.ll,{title:p.n,alt:`${i+1}번 ${p.n}`,riseOnHover:true,icon:L.divIcon({className:"pinbox",html:`<span class="pin ${p.t}">${i+1}</span>`,iconSize:[36,36],popupAnchor:[0,-18]})});
+    m.p=p;m.no=i+1;
+    m.bindPopup(()=>popup(p),{minWidth:236,maxWidth:280,autoPanPadding:[14,14]});
+    m.on("popupopen",()=>m.getElement()?.classList.add("on")).on("popupclose",()=>m.getElement()?.classList.remove("on"));
+    return m.addTo(map);
+  });
+  map.on("zoomend",spread).on("moveend",edges);
+  home();spread();
+}
+/* 처음에는 시내가 크게 보이게 — 멀리 떨어진 두 곳은 위·아래 버튼으로 */
+const far=p=>Math.abs(p.ll[0]-37.165)>.02;
+function home(){map.fitBounds(L.latLngBounds(P.filter(p=>!far(p)).map(p=>p.ll)),{paddingTopLeft:[46,70],paddingBottomRight:[46,90],animate:false})}
+/* 가까운 번호끼리 겹치면 살짝 벌리고, 실제 위치를 점과 선으로 이어 줌 */
+function spread(){
+  const z=map.getZoom(),on=pins.filter(m=>map.hasLayer(m)),D=33;
+  const a=on.map(m=>{const o=map.project(m.p.ll,z);return{m,o,x:o.x,y:o.y}});
+  for(let k=0;k<120;k++){
+    a.forEach(q=>{q.x+=(q.o.x-q.x)*.04;q.y+=(q.o.y-q.y)*.04});
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+      let dx=a[j].x-a[i].x,dy=a[j].y-a[i].y,d=Math.hypot(dx,dy);if(d>=D)continue;
+      if(d<.01){dx=1;dy=0;d=1}const s=(D-d)/2/d;a[i].x-=dx*s;a[i].y-=dy*s;a[j].x+=dx*s;a[j].y+=dy*s;
+    }
+  }
+  lines.clearLayers();
+  a.forEach(q=>{
+    const far=Math.hypot(q.x-q.o.x,q.y-q.o.y)>5,ll=far?map.unproject([q.x,q.y],z):L.latLng(q.m.p.ll);q.m.setLatLng(ll);
+    if(far){L.polyline([q.m.p.ll,ll],{color:"#1f2523",weight:2,interactive:false}).addTo(lines);L.circleMarker(q.m.p.ll,{radius:4,color:"#fff",weight:1.5,fillColor:"#1f2523",fillOpacity:1,interactive:false}).addTo(lines)}
+  });
+  edges();
+}
+function edges(){
+  const b=map.getBounds();
+  document.getElementById("edge").innerHTML=pins.filter(m=>far(m.p)&&map.hasLayer(m)&&!b.contains(m.p.ll)).map(m=>{const n=m.p.ll[0]>37.165;return `<button class="${n?"n":"s"}" data-no="${m.no}">${n?"↑":"↓"} ${m.no} ${esc(m.p.n)}</button>`}).join("");
+}
+document.getElementById("edge").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const m=pins[b.dataset.no-1];
+  map.setView(m.p.ll,15,{animate:false});m.openPopup();
+});
+function filterMap(f){
+  cur=f;if(!map)return;map.closePopup();
+  pins.forEach(m=>{if(f==="all"||m.p.t===f)m.addTo(map);else m.remove()});home();spread();
+}
+function show(v){
+  const m=v==="map";
+  document.getElementById("t-list").setAttribute("aria-selected",!m);
+  document.getElementById("t-map").setAttribute("aria-selected",m);
+  document.getElementById("v-list").hidden=m;
+  document.getElementById("v-map").hidden=!m;
+  if(m)loadLeaflet().then(()=>{const first=!map;initMap();if(first)filterMap(cur)}).catch(()=>{document.getElementById("map").innerHTML='<p style="padding:24px">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'});
+}
+document.getElementById("t-list").addEventListener("click",()=>{history.replaceState(null,"","#list");show("list")});
+document.getElementById("t-map").addEventListener("click",()=>{history.replaceState(null,"","#map");show("map")});
+show(location.hash==="#map"?"map":"list");
+render("all");
+</script>
+
+<div id="sm-home-space" role="contentinfo" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</div>
+<a id="sm-home" href="https://springmk.net" aria-label="springmk 대문으로 가기" title="대문으로">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+</a>
+<style>
+#sm-home{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2147483000;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf7;color:#1d2a22;border:1.5px solid rgb(29 42 34/.18);box-shadow:0 4px 14px -4px rgb(0 0 0/.35);text-decoration:none;transition:transform .15s,background .15s}
+#sm-home:hover{transform:scale(1.08);background:#2f7d4f;color:#fff}
+#sm-home:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+@media print{#sm-home{display:none}}
+@media (prefers-reduced-motion:reduce){#sm-home{transition:none}}
+</style>
+</body></html>
