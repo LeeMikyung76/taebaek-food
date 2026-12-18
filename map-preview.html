@@ -215,7 +215,7 @@ function popup(p){
 }
 function initMap(){
   if(map){map.invalidateSize();return}
-  map=L.map("map",{zoomSnap:.5,fadeAnimation:!still,zoomAnimation:!still,markerZoomAnimation:!still});
+  map=L.map("map",{fadeAnimation:!still,zoomAnimation:!still,markerZoomAnimation:!still});
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   lines=L.layerGroup().addTo(map);
   pins=P.map((p,i)=>{
