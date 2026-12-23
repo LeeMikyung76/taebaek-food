@@ -19,11 +19,18 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 .wrap{max-width:680px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
 header h1{font-family:var(--display);font-size:2rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
 header p{margin:.4rem 0 0;color:var(--muted)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px}
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 16px}
+.today button{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--fg);padding:8px 4px;cursor:pointer;border-radius:6px}
+.today .box{width:18px;height:18px;box-sizing:border-box;border:2px solid var(--muted);border-radius:5px;display:grid;place-items:center}
+.today button[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.today button[aria-pressed="true"] .box::after{content:"";width:4px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.today p{margin:0;font-size:13px;color:var(--muted)}
+.unk{border:1px dashed var(--muted);padding:0 7px;border-radius:4px}
 .filters button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
   padding:6px 14px;border-radius:999px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.filters button:focus-visible,.links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.filters button:focus-visible,.today button:focus-visible,.links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 .info{display:grid;gap:6px;min-width:0}
@@ -91,8 +98,15 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
   </div>
   <div class="filters" role="group" aria-label="분류">
     <button id="f-all" data-f="all" aria-pressed="true">전체</button>
-    <button id="f-meal" data-f="meal" aria-pressed="false">식사</button>
-    <button id="f-cafe" data-f="cafe" aria-pressed="false">카페</button>
+    <button data-f="meat" aria-pressed="false">고기</button>
+    <button data-f="sea" aria-pressed="false">해물·생선</button>
+    <button data-f="noodle" aria-pressed="false">국수·분식</button>
+    <button data-f="world" aria-pressed="false">백반·세계음식</button>
+    <button data-f="cafe" aria-pressed="false">카페·빵</button>
+  </div>
+  <div class="today">
+    <button id="open-only" aria-pressed="false"><span class="box" aria-hidden="true"></span>오늘 휴무 제외</button>
+    <p id="today-note" aria-live="polite"></p>
   </div>
   <section id="v-list" role="tabpanel" aria-labelledby="t-list">
   <ul class="list" id="list"></ul>
@@ -101,31 +115,31 @@ footer{margin-top:24px;font-size:12px;color:var(--muted)}
     <div class="mapbox"><div id="map" role="region" aria-label="태백 맛집 지도"></div><div class="edge" id="edge"></div></div>
     <p class="maphint">번호를 누르면 가게 소개가 열려요. <span><i class="dot meal"></i>식사</span> <span><i class="dot cafe"></i>카페</span></p>
   </section>
-  <footer>영업시간은 구글 지도 기준(2026년 10월)이에요. 방문 전에 한 번 확인해 주세요.</footer>
+  <footer>영업시간은 구글 지도 기준(2026년 10월)이에요. 방문 전에 한 번 확인해 주세요. ‘오늘 휴무 제외’는 매주 쉬는 요일만 따지고 명절·임시 휴무는 반영하지 않아요.</footer>
 </div>
 
 <script>
 const P=[
- {n:"이모네식당",ll:[37.1763145,128.9868425],i:"baekban",il:"백반",k:"한식",t:"meal",a:"태백역 앞",m:"집밥 같은 백반과 반찬",h:"24시간",tel:"033-553-5812",g:"1941832082308481171"},
- {n:"청솔칼국수",ll:[37.1752349,128.9884474],i:"kalguksu",il:"칼국수",k:"칼국수",t:"meal",a:"황지동 253-108",m:"칼국수",q:"태백시 황지동 253-108"},
- {n:"미가구이",ll:[37.1687155,128.9913771],i:"samgyup",il:"생삼겹살",k:"고깃집",t:"meal",a:"시내",m:"두툼한 생삼겹살, 묵은지볶음",h:"매일 10:00–23:00",tel:"033-552-5042",g:"7726863315866323174"},
- {n:"이태리집",ll:[37.1663295,128.9863796],i:"pasta",il:"파스타",k:"이탈리안",t:"meal",a:"번영로",m:"파스타, 떡볶이",h:"평일 11:00–21:00 · 토 11:00–15:00",off:"일요일 휴무",tel:"033-553-9900",g:"14726788216951800091"},
- {n:"그집쭈꾸미",ll:[37.1613152,128.9907907],i:"jjukkumi",il:"쭈꾸미볶음",k:"쭈꾸미",t:"meal",a:"시내",m:"쭈꾸미볶음, 마무리는 볶음밥",h:"매일 11:00–21:00",tel:"033-533-8901",g:"2156927255912613858"},
- {n:"도야지",ll:[37.1586793,128.9879001],i:"yeontan",il:"연탄 돼지구이",k:"돼지구이",t:"meal",a:"시내",m:"연탄 돼지구이",h:"매일 10:00–21:30",tel:"033-554-1189",g:"6928074590855349894"},
- {n:"웍",ll:[37.1620761,128.9824105],i:"dongpo",il:"동파육",k:"중식",t:"meal",a:"시내",m:"동파육, 짬뽕",tel:"033-554-3317",g:"4201925550826693960"},
- {n:"미찌",ll:[37.1550734,128.9860502],i:"sushi",il:"일식",k:"일식",t:"meal",a:"시내 남쪽",m:"일식",h:"11:00–19:30",off:"월요일 휴무",g:"16739174107829640907"},
- {n:"초막고갈두",ll:[37.2051716,128.9832449],i:"jorim",il:"생선·두부조림",k:"생선·두부조림",t:"meal",a:"백두대간로 · 북쪽 외곽",m:"고등어·갈치·두부조림. 점심 장사만 하고 대기가 있을 수 있어요",h:"10:00–15:00",off:"일요일 휴무",tel:"033-553-7388",g:"15311497736786341779"},
- {n:"강산막국수",ll:[37.1363502,128.9757542],i:"makguksu",il:"막국수",k:"막국수",t:"meal",a:"남쪽 외곽",m:"막국수, 감자전",h:"매일 11:30–21:00",tel:"033-552-6680",g:"6675456171451850695"},
- {n:"꼬마전병",ll:[37.1590365,128.9812442],i:"jeonbyeong",il:"전병",k:"전병",t:"meal",a:"황지동 404-2",m:"전병",tel:"033-552-6272",q:"태백 꼬마전병",g:"2348784518371042910"},
- {n:"항아리수제비",ll:[37.1610975,128.9865193],i:"sujebi",il:"항아리수제비",k:"수제비",t:"meal",a:"번영로 192-3",m:"항아리수제비, 칼국수, 장칼국수",tel:"033-553-6039"},
- {n:"으뜸한우",ll:[37.1622222,128.9852778],i:"hanwoo",il:"한우 구이",k:"한우",t:"meal",a:"황지동",m:"한우 갈비살·등심·육회, 된장찌개",h:"매일 10:00–22:00",tel:"033-553-8555",q:"태백 으뜸한우"},
- {n:"주막아구찜 태백직영점",ll:[37.1746566,128.9901800],i:"agujjim",il:"아구찜",k:"아구찜",t:"meal",a:"황지동 12-4",m:"아구찜, 아구탕, 해물탕",h:"매일 11:00–21:00",tel:"033-553-0118",q:"태백 주막아구찜"},
- {n:"카페 나무",ll:[37.162678,128.982465],i:"burger",il:"버거와 커피",k:"카페",t:"cafe",a:"시내",m:"커피, 버거, 디저트",off:"월요일 휴무",tel:"033-554-3373",g:"1873284966812217919"},
- {n:"베이크우드",ll:[37.1759575,128.988552],i:"bakery",il:"휘낭시에와 베이글",k:"카페·베이커리",t:"cafe",a:"황지로 · 태백역 근처",m:"휘낭시에 맛집. 베이글·빵과 커피",h:"평일 09:30–20:00 · 주말 11:30–20:00",tel:"033-554-0515",q:"태백 베이크우드",g:"5698639423397138755"},
- {n:"숲향긋 카페",ll:[37.154059,128.98264],i:"latte",il:"커피",k:"카페",t:"cafe",a:"시내 남쪽",m:"커피",g:"13734336807386761295"},
- {n:"H라이브카페",ll:[37.1536525,128.9863484],i:"livecafe",il:"라이브 음악과 커피",k:"라이브 카페",t:"cafe",a:"항마을길 110",m:"라이브 공연을 들으며 차와 커피. 전망과 인테리어가 좋다는 평이 많아요",q:"태백 H라이브카페"},
- {n:"카페 건널목",ll:[37.1593868,128.9887525],i:"yeontancake",il:"연탄 케이크",k:"카페",t:"cafe",a:"감천로 21",m:"연탄을 닮은 연탄 케이크가 유명해요(저녁 전에 품절될 때가 많아요). 아인슈페너, 브런치, 정원 야외석",h:"매일 07:30–23:00",tel:"033-553-7722",q:"태백 카페 건널목"},
- {n:"낙타토끼베이커리",ll:[37.1740995,128.9883596],i:"croissant",il:"크루아상과 바게트",k:"베이커리",t:"cafe",a:"서황지로 32 · 태백역 근처",m:"크루아상, 마늘 바게트, 우유크림빵, 소금빵",h:"08:00–20:00",off:"일요일 휴무",tel:"033-552-3733",q:"태백 낙타토끼베이커리"}
+ {n:"이모네식당",c:"world",ll:[37.1763145,128.9868425],i:"baekban",il:"백반",k:"한식",t:"meal",a:"태백역 앞",m:"집밥 같은 백반과 반찬",h:"24시간",tel:"033-553-5812",g:"1941832082308481171"},
+ {n:"청솔칼국수",c:"noodle",ll:[37.1752349,128.9884474],i:"kalguksu",il:"칼국수",k:"칼국수",t:"meal",a:"황지동 253-108",m:"칼국수",q:"태백시 황지동 253-108"},
+ {n:"미가구이",c:"meat",ll:[37.1687155,128.9913771],i:"samgyup",il:"생삼겹살",k:"고깃집",t:"meal",a:"시내",m:"두툼한 생삼겹살, 묵은지볶음",h:"매일 10:00–23:00",tel:"033-552-5042",g:"7726863315866323174"},
+ {n:"이태리집",c:"world",ll:[37.1663295,128.9863796],i:"pasta",il:"파스타",k:"이탈리안",t:"meal",a:"번영로",m:"파스타, 떡볶이",h:"평일 11:00–21:00 · 토 11:00–15:00",off:"일요일 휴무",tel:"033-553-9900",g:"14726788216951800091"},
+ {n:"그집쭈꾸미",c:"sea",ll:[37.1613152,128.9907907],i:"jjukkumi",il:"쭈꾸미볶음",k:"쭈꾸미",t:"meal",a:"시내",m:"쭈꾸미볶음, 마무리는 볶음밥",h:"매일 11:00–21:00",tel:"033-533-8901",g:"2156927255912613858"},
+ {n:"도야지",c:"meat",ll:[37.1586793,128.9879001],i:"yeontan",il:"연탄 돼지구이",k:"돼지구이",t:"meal",a:"시내",m:"연탄 돼지구이",h:"매일 10:00–21:30",tel:"033-554-1189",g:"6928074590855349894"},
+ {n:"웍",c:"world",ll:[37.1620761,128.9824105],i:"dongpo",il:"동파육",k:"중식",t:"meal",a:"시내",m:"동파육, 짬뽕",tel:"033-554-3317",g:"4201925550826693960"},
+ {n:"미찌",c:"world",ll:[37.1550734,128.9860502],i:"sushi",il:"일식",k:"일식",t:"meal",a:"시내 남쪽",m:"일식",h:"11:00–19:30",off:"월요일 휴무",g:"16739174107829640907"},
+ {n:"초막고갈두",c:"sea",ll:[37.2051716,128.9832449],i:"jorim",il:"생선·두부조림",k:"생선·두부조림",t:"meal",a:"백두대간로 · 북쪽 외곽",m:"고등어·갈치·두부조림. 점심 장사만 하고 대기가 있을 수 있어요",h:"10:00–15:00",off:"일요일 휴무",tel:"033-553-7388",g:"15311497736786341779"},
+ {n:"강산막국수",c:"noodle",ll:[37.1363502,128.9757542],i:"makguksu",il:"막국수",k:"막국수",t:"meal",a:"남쪽 외곽",m:"막국수, 감자전",h:"매일 11:30–21:00",tel:"033-552-6680",g:"6675456171451850695"},
+ {n:"꼬마전병",c:"noodle",ll:[37.1590365,128.9812442],i:"jeonbyeong",il:"전병",k:"전병",t:"meal",a:"황지동 404-2",m:"전병",tel:"033-552-6272",q:"태백 꼬마전병",g:"2348784518371042910"},
+ {n:"항아리수제비",c:"noodle",ll:[37.1610975,128.9865193],i:"sujebi",il:"항아리수제비",k:"수제비",t:"meal",a:"번영로 192-3",m:"항아리수제비, 칼국수, 장칼국수",tel:"033-553-6039"},
+ {n:"으뜸한우",c:"meat",ll:[37.1622222,128.9852778],i:"hanwoo",il:"한우 구이",k:"한우",t:"meal",a:"황지동",m:"한우 갈비살·등심·육회, 된장찌개",h:"매일 10:00–22:00",tel:"033-553-8555",q:"태백 으뜸한우"},
+ {n:"주막아구찜 태백직영점",c:"sea",ll:[37.1746566,128.9901800],i:"agujjim",il:"아구찜",k:"아구찜",t:"meal",a:"황지동 12-4",m:"아구찜, 아구탕, 해물탕",h:"매일 11:00–21:00",tel:"033-553-0118",q:"태백 주막아구찜"},
+ {n:"카페 나무",c:"cafe",ll:[37.162678,128.982465],i:"burger",il:"버거와 커피",k:"카페",t:"cafe",a:"시내",m:"커피, 버거, 디저트",off:"월요일 휴무",tel:"033-554-3373",g:"1873284966812217919"},
+ {n:"베이크우드",c:"cafe",ll:[37.1759575,128.988552],i:"bakery",il:"휘낭시에와 베이글",k:"카페·베이커리",t:"cafe",a:"황지로 · 태백역 근처",m:"휘낭시에 맛집. 베이글·빵과 커피",h:"평일 09:30–20:00 · 주말 11:30–20:00",tel:"033-554-0515",q:"태백 베이크우드",g:"5698639423397138755"},
+ {n:"숲향긋 카페",c:"cafe",ll:[37.154059,128.98264],i:"latte",il:"커피",k:"카페",t:"cafe",a:"시내 남쪽",m:"커피",g:"13734336807386761295"},
+ {n:"H라이브카페",c:"cafe",ll:[37.1536525,128.9863484],i:"livecafe",il:"라이브 음악과 커피",k:"라이브 카페",t:"cafe",a:"항마을길 110",m:"라이브 공연을 들으며 차와 커피. 전망과 인테리어가 좋다는 평이 많아요",q:"태백 H라이브카페"},
+ {n:"카페 건널목",c:"cafe",ll:[37.1593868,128.9887525],i:"yeontancake",il:"연탄 케이크",k:"카페",t:"cafe",a:"감천로 21",m:"연탄을 닮은 연탄 케이크가 유명해요(저녁 전에 품절될 때가 많아요). 아인슈페너, 브런치, 정원 야외석",h:"매일 07:30–23:00",tel:"033-553-7722",q:"태백 카페 건널목"},
+ {n:"낙타토끼베이커리",c:"cafe",ll:[37.1740995,128.9883596],i:"croissant",il:"크루아상과 바게트",k:"베이커리",t:"cafe",a:"서황지로 32 · 태백역 근처",m:"크루아상, 마늘 바게트, 우유크림빵, 소금빵",h:"08:00–20:00",off:"일요일 휴무",tel:"033-552-3733",q:"태백 낙타토끼베이커리"}
 ];
 /* 가게별 음식 그림 (직접 그린 SVG) — key: 배경색, 그림, 설명 */
 const steam=(...xs)=>`<g class="steam">${xs.map((x,i)=>`<path style="--i:${i}" d="M${x} 34c-5-5 5-9 0-15s4-8 1-12"/>`).join("")}</g>`;
@@ -195,16 +209,28 @@ latte:["#d4e8cf",`<path d="M6 44C4 24 18 12 36 14c2 18-10 31-30 30z" fill="#6cb0
 };
 const artOf=(k,label)=>{const a=ART[k];if(!a)return"";return `<span class="art" style="--tile:${a[0]}"><svg viewBox="0 0 120 120" role="img" aria-label="${label} 그림"><g class="food" stroke="#4a2a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">${a[1]}</g>${a[2].length?steam(...a[2]):""}</svg></span>`};
 const list=document.getElementById("list");
+/* 분류(c)와 오늘 휴무(off의 요일, 한국 시간 기준). 영업시간도 휴무일도 없는 가게는 '휴무일 확인 필요' */
+let cat="all",openOnly=false;
+const today=()=>new Intl.DateTimeFormat("ko-KR",{weekday:"short",timeZone:"Asia/Seoul"}).format(new Date());
+const closed=p=>!!p.off&&p.off.includes(today()+"요일");
+const unknown=p=>!p.h&&!p.off;
+const inCat=p=>cat==="all"||p.c===cat;
+const visible=p=>inCat(p)&&!(openOnly&&closed(p));
+function note(){
+  const c=P.filter(p=>inCat(p)&&closed(p)).map(p=>p.n),d=`오늘은 ${today()}요일`;
+  document.getElementById("today-note").textContent=!openOnly?"":c.length?`${d} · 쉬는 ${c.length}곳 제외: ${c.join(", ")}`:`${d} · 정기 휴무로 확인된 가게가 없어요`;
+}
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function bits(p){
   const q=encodeURIComponent(p.q||("태백 "+p.n));
   const gUrl=p.g?`https://maps.google.com/?cid=${p.g}`:`https://www.google.com/maps/search/?api=1&query=${q}`;
   const nUrl=`https://map.naver.com/p/search/${q}`;
-  const meta=[p.h?`<span>${esc(p.h)}</span>`:"",p.off?`<span class="off">${esc(p.off)}</span>`:"",p.tel?`<span>${p.tel}</span>`:""].join("");
+  const meta=[p.h?`<span>${esc(p.h)}</span>`:"",p.off?`<span class="off">${esc(p.off)}</span>`:"",openOnly&&unknown(p)?`<span class="unk">휴무일 확인 필요</span>`:"",p.tel?`<span>${p.tel}</span>`:""].join("");
   return {nUrl,gUrl,meta};
 }
-function render(f){
-  list.innerHTML=P.filter(p=>f==="all"||p.t===f).map((p,i)=>{
+function render(){
+  note();
+  list.innerHTML=P.filter(visible).map((p,i)=>{
     const {nUrl,gUrl,meta}=bits(p);
     return `<li class="card" style="--d:${i}">${artOf(p.i,p.il)}<div class="info"><div class="top"><span class="name">${esc(p.n)}</span><span class="kind">${esc(p.k)}</span><span class="area">${esc(p.a)}</span></div>
       <p class="menu">${esc(p.m)}</p>${meta?`<div class="meta">${meta}</div>`:""}
@@ -213,10 +239,13 @@ function render(f){
 }
 document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  render(b.dataset.f);filterMap(b.dataset.f);
+  cat=b.dataset.f;render();filterMap();
 }));
+document.getElementById("open-only").addEventListener("click",e=>{
+  openOnly=!openOnly;e.currentTarget.setAttribute("aria-pressed",openOnly);render();filterMap();
+});
 /* ---------- 지도로 보기: 번호를 누르면 소개 팝업 ---------- */
-let map=null,pins=[],lines=null,cur="all",loading=null;
+let map=null,pins=[],lines=null,loading=null;
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function loadLeaflet(){
   return loading=loading||new Promise((ok,no)=>{
@@ -275,9 +304,9 @@ document.getElementById("edge").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const m=pins[b.dataset.no-1];
   map.setView(m.p.ll,15,{animate:false});m.openPopup();
 });
-function filterMap(f){
-  cur=f;if(!map)return;map.closePopup();
-  pins.forEach(m=>{if(f==="all"||m.p.t===f)m.addTo(map);else m.remove()});home();spread();
+function filterMap(){
+  if(!map)return;map.closePopup();
+  pins.forEach(m=>{if(visible(m.p))m.addTo(map);else m.remove()});home();spread();
 }
 function show(v){
   const m=v==="map";
@@ -285,12 +314,12 @@ function show(v){
   document.getElementById("t-map").setAttribute("aria-selected",m);
   document.getElementById("v-list").hidden=m;
   document.getElementById("v-map").hidden=!m;
-  if(m)loadLeaflet().then(()=>{const first=!map;initMap();if(first)filterMap(cur)}).catch(()=>{document.getElementById("map").innerHTML='<p style="padding:24px">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'});
+  if(m)loadLeaflet().then(()=>{const first=!map;initMap();if(first)filterMap()}).catch(()=>{document.getElementById("map").innerHTML='<p style="padding:24px">지도를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'});
 }
 document.getElementById("t-list").addEventListener("click",()=>{history.replaceState(null,"","#list");show("list")});
 document.getElementById("t-map").addEventListener("click",()=>{history.replaceState(null,"","#map");show("map")});
 show(location.hash==="#map"?"map":"list");
-render("all");
+render();
 </script>
 
 <div id="sm-home-space" role="contentinfo" style="box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 72px;font-size:15px;font-weight:700;line-height:1.4;text-align:center">© 2026 springmk</div>
