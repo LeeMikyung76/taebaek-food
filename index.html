@@ -46,6 +46,8 @@ header p{margin:.4rem 0 0;color:var(--muted)}
 @keyframes steam{0%{opacity:0;transform:translateY(10px)}40%{opacity:.95}100%{opacity:0;transform:translateY(-8px)}}
 @keyframes flame{to{transform:scaleY(1.14) skewX(2deg)}}
 @media(max-width:480px){.card{padding:12px;gap:12px;align-items:start}.art{width:84px;border-radius:14px}.links{flex-wrap:wrap}}
+/* 태블릿·컴퓨터: 두 개씩 */
+@media(min-width:720px){.wrap{max-width:960px}.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{align-items:start;padding:14px;gap:14px}.art{width:96px}}
 @media(prefers-reduced-motion:reduce){.food,.card:hover .food,.flame,.steam path{animation:none}.steam path{opacity:.8}}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
 .name{font-weight:600;font-size:1.05rem}
